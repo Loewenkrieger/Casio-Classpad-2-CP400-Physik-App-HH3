@@ -145,10 +145,10 @@ double converted(const Parameter& parameter, const std::string& unitName,
 
 void unitChoices() {
   const std::map<std::string, std::map<std::string, double>> expected = {
-      {"m", {{"m", 1}, {"km", 1000}, {"cm", .01}, {"mm", .001}}},
-      {"s", {{"s", 1}, {"min", 60}, {"h", 3600}, {"ms", .001}}},
-      {"m/s", {{"m/s", 1}, {"km/h", 1.0 / 3.6}}},
-      {"m/s^2", {{"m/s^2", 1}}}};
+      {"m", {{"m", 1}, {"km", 1000}, {"cm", .01}, {"mm", .001}, {"um", 1e-6}, {"nm", 1e-9}, {"pm", 1e-12}}},
+      {"s", {{"s", 1}, {"min", 60}, {"h", 3600}, {"ms", .001}, {"us", 1e-6}, {"ns", 1e-9}, {"ps", 1e-12}, {"fs", 1e-15}}},
+      {"m/s", {{"m/s", 1}, {"km/h", 1.0 / 3.6}, {"cm/s", .01}}},
+      {"m/s^2", {{"m/s^2", 1}, {"g", 9.81}}}};
   for (const auto& entry : expected) {
     const Parameter parameter{"test", entry.first, entry.first};
     const auto options = kinematicsUnits(parameter);

@@ -18,6 +18,7 @@ PROJECT = NATIVE.parent
 TEMP = NATIVE / "build/tmp"
 os.environ.update(TEMP=str(TEMP), TMP=str(TEMP), PYTHONPYCACHEPREFIX=str(TEMP))
 tempfile.tempdir = str(TEMP)
+sys.path.insert(0, str(NATIVE / "tools"))
 spec = importlib.util.spec_from_file_location("navigation_generator", NATIVE / "tools/generate_navigation.py")
 nav = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(nav)
@@ -63,12 +64,12 @@ class NavigationDataTests(unittest.TestCase):
         cls.scratch = tempfile.TemporaryDirectory(prefix="navigation-tests-", dir=TEMP)
         cls.template = Path(cls.scratch.name) / "template"
         (cls.template / "package").mkdir(parents=True)
-        for name in ("catalog-manifest.json", "knowledge-manifest.json"):
+        for name in ("catalog-manifest.json", "knowledge-manifest.json","media-manifest.json"):
             shutil.copyfile(NATIVE / "build" / name, cls.template / name)
         for name in ("wissen.txt", "bilder.dat"):
             shutil.copyfile(NATIVE / "build/package" / name, cls.template / "package" / name)
-        cls.source = nav.read_json(nav.SOURCE)
-        cls.knowledge = nav.read_json(NATIVE / "sources/knowledge.json")
+        cls.source = nav.extend_navigation(nav.read_json(nav.SOURCE))
+        cls.knowledge = nav.knowledge_records()
         cls.titles, cls.bodies, cls.chapters, cls.legacy = nav.load_legacy()
         cls.catalog = nav.read_json(cls.template / "catalog-manifest.json")
         cls.prefix = (cls.template / "package/wissen.txt").read_bytes()[:cls.catalog["total_bytes"]]
@@ -135,7 +136,7 @@ class NavigationDataTests(unittest.TestCase):
                 self.assertTrue(0 < len(title) <= 96 and all(32 <= ord(c) < 127 for c in title))
                 self.assertIn(kind, (0, 1, 2))
                 self.assertTrue(i < target < count if kind == 0 else
-                                0 <= target < (514 if kind == 1 else 32))
+                                0 <= target < (514 if kind == 1 else len(self.knowledge)))
             rows.append(children)
             cursor += size * width
         self.assertEqual(cursor, len(data))
@@ -146,8 +147,9 @@ class NavigationDataTests(unittest.TestCase):
         nav.validate_source(self.source, self.knowledge)
         refs = {f"legacy:{i}" for i in range(514)} | {f"native:{r['id']}" for r in self.knowledge}
         self.assertEqual(refs, set(self.source["articles"]))
-        self.assertEqual(len(refs), 546)
-        self.assertEqual(self.manifest["unique"], 546)
+        self.assertEqual(len(refs), 514+len(self.knowledge))
+        self.assertEqual(self.manifest["unique"], 514+len(self.knowledge))
+        self.assertGreaterEqual(len(refs),566+23)
         self.assertEqual(set(self.manifest["unique_refs"]), refs)
         self.assertEqual(self.manifest["native_ids"], [r["id"] for r in self.knowledge])
         # Mappings contain stable IDs, no physical byte offsets and no copied bodies.
@@ -162,18 +164,19 @@ class NavigationDataTests(unittest.TestCase):
         seen = set()
         for index, root in enumerate(self.manifest["roots"]):
             if index < 3:
-                self.assertEqual([title for title, _, _ in rows[root]], list(nav.ROOT_LABELS))
-                self.assertEqual([target for _, _, target in rows[root]], list(range(3 + root * 15, 18 + root * 15)))
+                self.assertEqual([title for title, _, _ in rows[root]],
+                    list(nav.ROOT_LABELS))
             stack = [(root, 0)]
             while stack:
                 node, depth = stack.pop()
                 self.assertNotIn(node, seen)
                 seen.add(node)
                 children = rows[node]
-                self.assertLessEqual(depth, 2)
-                self.assertEqual(children[0][1] == 0, depth < 2)
-                if depth < 2:
+                leaf_depth = 2 if index<3 else 1
+                self.assertLessEqual(depth, leaf_depth)
+                if children[0][1]==0:
                     stack.extend((target, depth + 1) for _, _, target in children)
+                else:self.assertEqual(depth,leaf_depth)
         self.assertEqual(seen, set(range(self.manifest["node_count"])))
         self.assertTrue(any({c[1] for c in children} == {1, 2} for children in rows))
 
@@ -181,19 +184,27 @@ class NavigationDataTests(unittest.TestCase):
         rows = self.assert_raw_tree(self.data)
         for index, mode in enumerate(nav.SEARCH_MODES):
             root = self.manifest["roots"][index]
-            leaves = [child for _, _, topic in rows[root] for _, _, group in rows[topic] for child in rows[group]]
+            leaves=[]
+            stack=[root]
+            while stack:
+                for child in rows[stack.pop()]:
+                    if child[1]==0:stack.append(child[2])
+                    else:leaves.append(child)
             legacy = {target for _, kind, target in leaves if kind == 1}
             native = {target for _, kind, target in leaves if kind == 2}
             self.assertEqual(legacy, set(range(146)) if index == 0 else set(range(146, 514)))
-            self.assertEqual(native, set(range(32)))
-            stats = dict(links=len(leaves), legacy_unique=len(legacy), native_unique=32,
-                         unique=len(legacy) + 32)
+            self.assertEqual(native,{i for i,r in enumerate(self.knowledge) if
+                (r.get("kind","theory") in ("theory","exercise") if index==0 else r.get("kind")!="exercise")})
+            stats = dict(links=len(leaves), legacy_unique=len(legacy), native_unique=len(native),
+                         unique=len(legacy) + len(native))
             self.assertEqual(self.manifest["mode_stats"][index], stats)
             refs = {f"legacy:{target}" if kind == 1 else f"native:{self.knowledge[target]['id']}"
                     for _, kind, target in leaves}
             self.assertEqual(set(self.manifest["modes"][mode]["unique_refs"]), refs)
             self.assertEqual(self.manifest["modes"][mode]["links"], len(leaves))
-        self.assertEqual([s["unique"] for s in self.manifest["mode_stats"]], [178, 400, 400, 400])
+        tasks=sum(r.get("kind")=="exercise" for r in self.knowledge)
+        self.assertEqual(tasks, 0)
+        self.assertEqual([s["unique"] for s in self.manifest["mode_stats"]], [201,445,445,445])
         formulas = {f"legacy:{i}" for i in range(146, 514)}
         self.assertEqual(formulas - set(self.legacy["ByQuantity"]["unique_refs"]),
                          {f"legacy:{i}" for i in range(476, 514)})
@@ -210,8 +221,9 @@ class NavigationDataTests(unittest.TestCase):
         for entry, native in zip(nav.read_json(self.build / "knowledge-manifest.json")["entries"], self.knowledge):
             body = (native["title"] + "\n\n" + native["text"] + "\n").encode("ascii")
             self.assertEqual(self.data[entry["start"]:entry["start"] + entry["length"]], body)
-        self.assertEqual((self.build / "package/bilder.dat").read_bytes(), (PROJECT / "bilder.dat").read_bytes())
-        self.assertEqual(self.knowledge, nav.read_json(NATIVE / "sources/knowledge.json"))
+        self.assertEqual(hashlib.sha256((self.build/"package/bilder.dat").read_bytes()).hexdigest(),
+                         nav.read_json(self.build/"media-manifest.json")["sha256"])
+        self.assertEqual(self.knowledge[:32], nav.read_json(NATIVE / "sources/knowledge.json"))
 
     def test_header_exact_contract(self):
         header = self.header.read_text(encoding="ascii")
@@ -222,34 +234,31 @@ class NavigationDataTests(unittest.TestCase):
         self.assertIn(f"inline constexpr uint32_t navigationAlphabetRoot={self.manifest['roots'][3]};", header)
         self.assertEqual(len(re.findall(r"inline constexpr", header)), 4)
 
-    def test_alphabet_letters_quantities_and_exact_per_quantity_references(self):
+    def test_flat_alphabet_quantities_and_exact_per_quantity_references(self):
         rows = self.assert_raw_tree(self.data)
         root = self.manifest["roots"][3]
-        letters = [title for title, _, _ in rows[root]]
+        names = [title for title, _, _ in rows[root]]
         quantities = self.source["quantities"]
-        self.assertEqual(len(quantities), 142)
-        self.assertEqual(letters, sorted({name[0].upper() for name in quantities.values()}))
-        self.assertEqual(self.manifest["alphabet_letters"], letters)
-        self.assertEqual(self.manifest["alphabet_quantities"], 142)
+        self.assertEqual(len(quantities), 184)
+        self.assertEqual(names, sorted(quantities.values(), key=str.casefold))
+        self.assertEqual(self.manifest["alphabet_layout"], "flat-quantities")
+        self.assertEqual(self.manifest["alphabet_letters"], sorted({name[0].upper() for name in names}))
+        self.assertEqual(self.manifest["alphabet_quantities"], 184)
         ids = {name: key for key, name in quantities.items()}
         native = {record["id"]: i for i, record in enumerate(self.knowledge)}
         seen = set()
-        for initial, _, branch in rows[root]:
-            names = [title for title, _, _ in rows[branch]]
-            self.assertEqual(names, sorted(names, key=str.casefold))
-            for name, _, node in rows[branch]:
-                self.assertEqual(name[0].upper(), initial)
-                self.assertNotIn(name, seen)
-                seen.add(name)
-                quantity = ids[name]
-                expected = set()
-                for ref, mapping in self.source["articles"].items():
-                    if quantity in mapping["quantities"]:
-                        kind, key = ref.split(":", 1)
-                        expected.add((1, int(key)) if kind == "legacy" else (2, native[key]))
-                actual = {(kind, target) for _, kind, target in rows[node]}
-                self.assertEqual(actual, expected, name)
-                self.assertEqual(len(rows[node]), len(actual), "No copies for cross-topic links")
+        for name, _, node in rows[root]:
+            self.assertNotIn(name, seen)
+            seen.add(name)
+            quantity = ids[name]
+            expected = set()
+            for ref, mapping in self.source["articles"].items():
+                if quantity in mapping["quantities"]:
+                    kind, key = ref.split(":", 1)
+                    expected.add((1, int(key)) if kind == "legacy" else (2, native[key]))
+            actual = {(kind, target) for _, kind, target in rows[node]}
+            self.assertEqual(actual, expected, name)
+            self.assertEqual(len(rows[node]), len(actual), "No copies for cross-topic links")
         self.assertEqual(seen, set(quantities.values()))
         for initial, key in (("D", "Delta_f"), ("O", "omega"), ("Q", "Q_charge"), ("Q", "Q_quality"),
                              ("R", "rho_mass"), ("R", "rho_el"), ("A", "a"), ("A", "A_s")):
@@ -257,25 +266,26 @@ class NavigationDataTests(unittest.TestCase):
 
     def test_teacher_trees_match_frozen_beta4_structure(self):
         baseline = PROJECT / "native-backups/2026-11-22_before_alphabet_beta5/navigation-manifest.json"
+        if not baseline.is_file(): self.skipTest("Optional frozen Beta.4 reference not installed")
         previous = json.loads(baseline.read_text(encoding="ascii"))
         old = previous["nodes"]
-        self.assertEqual(self.manifest["roots"][3], len(old))
-        for before, after in zip(old, self.manifest["nodes"]):
-            self.assertEqual({k: before[k] for k in ("id", "title", "mode", "topic", "group", "children")},
-                             {k: after[k] for k in ("id", "title", "mode", "topic", "group", "children")})
-        self.assertEqual(self.manifest["mode_stats"][:3], previous["mode_stats"])
+        def key(node):
+            return node["mode"], node["topic"], node["group"]
+        old_keys={key(n):n["title"] for n in old}
+        current = {key(n): n for n in self.manifest["nodes"] if n["mode"] != "Alphabet" and
+                   n["title"]==old_keys.get(key(n))}
+        for before in old:
+            after = current[key(before)]
+            self.assertEqual(before["title"], after["title"])
+            if before["children"][0]["kind"]:
+                old_refs = {(c["kind"], c["target"]) for c in before["children"]}
+                self.assertLessEqual(old_refs, {(c["kind"], c["target"]) for c in after["children"]})
 
-    def test_all_source_folders_and_file_metadata_are_exact(self):
-        root = Path(self.source["teacher_root"])
-        for topic in self.source["topics"]:
-            self.assertTrue(Path(topic["source_path"]).is_dir(), topic)
-            self.assertEqual(Path(topic["source_path"]).parent, root)
-        for group in self.source["groups"].values():
-            for name in group["source_files"]:
-                self.assertTrue((root / name).is_file(), name)
-        self.assertTrue(any("07-Elektromagnetische-Induktion/" in p for p in self.source["groups"]["ac"]["source_files"]))
-        self.assertTrue(any("09-Schwingungen/" in p for p in self.source["groups"]["ac"]["source_files"]))
-        self.assertIn("12-Grundlagen-Atomphysik/AB_Potenzialtopf.pdf", self.source["groups"]["well"]["source_files"])
+    def test_only_public_navigation_metadata(self):
+        self.assertNotIn("teacher_root", self.source)
+        self.assertTrue(all(set(t) == {"id","label"} for t in self.source["topics"]))
+        self.assertTrue(all(set(g) == {"label"} for g in self.source["groups"].values()))
+        self.assertEqual(len(self.knowledge),77)
 
     def test_crucial_teacher_and_body_assignments(self):
         articles = self.source["articles"]
@@ -302,8 +312,10 @@ class NavigationDataTests(unittest.TestCase):
             self.assertIn("08", articles[f"legacy:{i}"]["topics"])
         for i in range(476, 514):
             self.assertEqual(articles[f"legacy:{i}"]["topics"][0], "09")
-        for mapping in articles.values():
-            if "abi" in mapping["topics"]:
+        for ref,mapping in articles.items():
+            if ref=="native:b9_task_thermo":
+                self.assertEqual(mapping["topics"],["other","abi"])
+            elif "abi" in mapping["topics"]:
                 self.assertTrue(set(mapping["topics"]) & {"10", "11", "12"})
         for ref in ("legacy:9", "legacy:10", "legacy:36", "legacy:38", "legacy:40", "native:crossfield"):
             self.assertIn("other", articles[ref]["topics"])

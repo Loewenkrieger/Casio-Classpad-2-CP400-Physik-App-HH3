@@ -70,8 +70,8 @@ double defaultScale(const Parameter& p){
 }
 void catalogue(){
   const std::map<std::string,size_t> counts={{"O_DG",16},{"O_WAVE",9},{"O_REFRACT",9},
-    {"O_POLAR",5},{"O_FILM",8},{"O_SLIT",13},{"O_RESOLVE",7},{"O_QUANTUM",4}};
-  const auto categories=opticsCategories();need(categories.size()==8,"eight categories");
+    {"O_POLAR",5},{"O_FILM",8},{"O_SLIT",13},{"O_RESOLVE",7},{"O_QUANTUM",4},{"O_TRAVEL",2},{"O_DSM",3}};
+  const auto categories=opticsCategories();need(categories.size()==10,"ten categories");
   std::set<std::string> categoryIds;
   unsigned variable=0;
   for(const auto& c:categories){
@@ -100,7 +100,7 @@ void catalogue(){
       solve(calc.id,v);examples[calc.id]=v;
     }
   }
-  need(catalog.size()==71&&variable==2,"71 workflows: 69 fixed, 2 dynamic");
+  need(catalog.size()==76&&variable==2,"76 workflows: 74 fixed, 2 dynamic");
   need(opticsCatalog("").empty()&&opticsCatalog("O_UNKNOWN").empty(),"unknown category empty");
 }
 void apiValidation(){
@@ -401,9 +401,39 @@ void oldRegressions(){
   need(calculate(classical,{1000},result,error),"old classical small-U still works");
   equal(result,value(solve("O_ELECTRON_COMPARE",{1000}),"lambda klassisch","m"),"comparison matches valid old classical path");
 }
+void curriculum9(){
+  expect("O_TRAVEL",{.05,2,2,0,0,.5},"f",.5,"Hz");
+  expect("O_TRAVEL",{.05,2,2,0,0,.5},"lambda",4,"m");
+  expect("O_TRAVEL",{.05,2,2,0,0,.5},"y",.05,"m");
+  expect("O_TRAVEL",{.05,2,2,0,1,0},"y",-.05,"m");
+  expect("O_TRAVEL",{.05,2,2,pi/2,0,0},"y",.05,"m");
+  expect("O_TRAVEL",{0,2,2,0,1,0},"y",0,"m");
+  reject("O_TRAVEL",{-.05,2,2,0,0,0});reject("O_TRAVEL",{.05,0,2,0,0,0});
+  reject("O_TRAVEL",{.05,2,0,0,0,0});reject("O_TRAVEL",{.05,2,2,0,0,1e300});
+  expect("O_BEAT",{200,180,2e-5,1e-5,0},"f_S",20,"Hz");
+  expect("O_BEAT",{200,180,2e-5,1e-5,0},"T_S",.05,"s");
+  expect("O_BEAT",{200,180,2e-5,1e-5,0},"H_min",1e-5,"m");
+  expect("O_BEAT",{200,180,2e-5,1e-5,0},"H_max",3e-5,"m");
+  expect("O_BEAT",{200,180,2e-5,1e-5,pi},"H bei t=0",1e-5,"m");
+  const auto constant=solve("O_BEAT",{200,200,2e-5,1e-5,0});
+  need(constant.values.size()==3&&constant.note.find("Keine beobachtbare")!=std::string::npos,"equal frequencies have no invented period");
+  expect("O_BEAT",{200,180,0,1e-5,pi/3},"H konstant",1e-5,"m");
+  reject("O_BEAT",{0,180,2e-5,1e-5,0});reject("O_BEAT",{200,180,-1,1e-5,0});
+  constexpr double d=.002362500524999941,b=.0009450002099999765;
+  expect("O_DSM_D",{630e-9,3,.002,3},"d",d,"m");
+  expect("O_DSM_OVERLAP",{630e-9,3,.002,3,1},"d",d,"m");
+  expect("O_DSM_OVERLAP",{630e-9,3,.002,3,1},"b",b,"m");
+  expect("O_DSM_OVERLAP",{630e-9,3,.002,3,1},"b/d",.4);
+  expect("O_DSM_SCREEN",{630e-9,d,3,3},"x einseitig",.002,"m");
+  expect("O_DSM_SCREEN",{630e-9,d,3,3},"2x symmetrisch",.004,"m");
+  expect("O_DSM_SCREEN",{630e-9,d,3,3},"Gangunterschied",2.5*630e-9,"m");
+  for(double j:{0.,1.2,-1.})reject("O_DSM_D",{630e-9,3,.002,j});
+  reject("O_DSM_D",{630e-9,3,0,3});reject("O_DSM_OVERLAP",{630e-9,3,.002,1,1});
+  reject("O_DSM_OVERLAP",{630e-9,3,.002,3,3});reject("O_DSM_SCREEN",{500e-9,250e-9,3,1});
+}
 }
 int main(){
   catalogue();apiValidation();diffraction();standingWaves();refraction();polarization();
-  thinFilms();slitAndResolution();originalAndQuantum();oldRegressions();
-  std::cout<<"PASS OPTICS: "<<checks<<" checks; 8 categories; 71 workflows (69 fixed, 2 dynamic); original 17a/17e, 9g, 15d/15e; inverse, SI/domain, old-formula regressions\n";
+  thinFilms();slitAndResolution();originalAndQuantum();oldRegressions();curriculum9();
+  std::cout<<"PASS OPTICS: "<<checks<<" checks; 10 categories; 76 workflows (74 fixed, 2 dynamic); original 17a/17e, 9g, 15d/15e; Beta9 wave, beat, minima, SI/domain, old-formula regressions\n";
 }

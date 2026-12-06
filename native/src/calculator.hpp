@@ -13,6 +13,8 @@ struct Unit {std::string name;double scale;};
 struct Fit {double h=0,work=0,threshold=0,rms=0;};
 bool calculationRecord(const Value& value,Calculation& result,std::string& error);
 std::vector<Unit> unitOptions(const std::string& unit);
+void unitDataDirectory(const std::string& directory);
+const std::string& unitDataError();
 bool parseNumber(std::string text,double scale,double& result,std::string& error);
 std::string formatNumber(double value);
 std::string formatNumber(double value,unsigned significantDigits);

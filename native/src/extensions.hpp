@@ -3,6 +3,12 @@
 #include "calculator.hpp"
 
 namespace physik {
+#ifdef PHYSIK_DATA_CATALOG
+std::string runtimeNote(unsigned index);
+#define PHYSIK_NOTE(index,literal) physik::runtimeNote(index)
+#else
+#define PHYSIK_NOTE(index,literal) literal
+#endif
 struct NativeValue { std::string name; double value; std::string unit; };
 struct Plot {
   std::string title,xLabel,xUnit,yLabel,yUnit;
@@ -49,4 +55,7 @@ bool planckAnalysis(const std::vector<std::pair<double,double>>& points,bool wav
 std::vector<NativeCategory> simulationCategories();
 std::vector<Workflow> simulationCatalog(const std::string& category);
 bool simulationCalculate(const std::string& id,const std::vector<double>& values,NativeResult& result,std::string& error);
+std::vector<NativeCategory> pdfCategories();
+std::vector<Workflow> pdfCatalog(const std::string& category);
+bool pdfCalculate(const std::string& id,const std::vector<double>& values,NativeResult& result,std::string& error);
 }

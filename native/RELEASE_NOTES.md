@@ -1,17 +1,30 @@
-# Physik LK Native v2.0.0-beta.6
+# v2.0.0-beta.12: Formelassistent und Einheitenwahl
 
-Native HH3-Vorabversion. Aenderungen seit der oeffentlichen Beta.1:
+- Formelassistent fuer Zielgroessen und **Was kann ich berechnen?**, mit Zwischenschritten und Modellvoraussetzungen.
+- 591 Wissenskapitel mit erweiterter Theorie zu Wellen, Quanten- und Atomphysik, dazu 80 Abbildungen.
+- 449 Rechnerfunktionen mit direkter Einheitenwahl und SI-Vorschau, etwa fuer eV, nm und pm.
+- Schwarz-weiss-graue Oberflaeche mit Touch- und Tastenbedienung.
 
-- 428 Rechnerfunktionen in 50 Kategorien.
-- Diagramme, Messreihen und drei feste Simulationen.
-- 546 Wissenskapitel, darunter 32 neue Ergaenzungsartikel.
-- Unterrichtsthemen und A-Z-Suche mit 142 Groessen.
-- Hauptmenue vereinfacht; alle bisherigen Inhalte und 39 Abbildungen erhalten.
+Die Vorabversion startet unter Hollyhock 3 direkt als `physik.hh3`, ohne PythonExtra.
+Alle drei Dateien aus `physik_hh3_native_v2_0_0_beta_12_public.zip` gemeinsam ersetzen:
+`physik.hh3`, `wissen.txt` und `bilder.dat`. Der Beta.12-Geraetetest steht aus.
+
+# Lokaler Testbuild v2.0.0-beta.6: Hauptmenue vereinfacht
+
+Nicht auf GitHub veroeffentlicht; Geraetepruefung weiterhin offen.
+
+- Hauptmenue: **Theorie**, **Formeln nach Themen**, **Formeln A-Z**,
+  **Physik-Rechner**, **Beenden**.
+- Der bisherige Menuepunkt **Formeln nach Groessen** entfaellt.
+- Keine Inhalte geloescht: Alle 546 Kapitel bleiben erreichbar, einschliesslich
+  aller 368 Formelkapitel und 32 Ergaenzungsartikel in beiden Formelsuchen.
+- Themensuche, A-Z-Suche, Rechner und Abbildungen bleiben unveraendert.
+  Wissens- und Bilddatei sind bytegleich zu Beta.5.
 
 Paket: `physik_hh3_native_v2_0_0_beta_6_test.zip`, weiterhin genau
 `physik.hh3`, `wissen.txt`, `bilder.dat`.
-Softwaretests und HH3-Build bestanden. Die vollstaendige Geraetepruefung bleibt
-offen; siehe `DEVICE_TESTS.md`. Die bisherige Python-Version bleibt verfuegbar.
+Beta.5 bleibt unter `native-backups/2026-11-22_before_menu_cleanup_beta6` gesichert.
+Testberichte stehen unter `dist`; offene Geraetetests in `DEVICE_TESTS.md`.
 
 # Lokaler Testbuild v2.0.0-beta.5: Formeln A-Z
 

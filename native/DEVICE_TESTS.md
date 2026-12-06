@@ -1,5 +1,98 @@
 # Geraetestand
 
+## Beta.12: Einheitenwahl und SI-Vorschau, Geraetetest offen
+
+Alle drei Dateien aus `physik_hh3_native_v2_0_0_beta_12_public.zip` gemeinsam ersetzen.
+Softwarepruefungen sind keine Geraetefreigabe und keine Messung des freien Geraete-RAMs.
+
+- Photonenergie aus lambda: 500 eingeben, nm waehlen; Vorschau 5e-7 m, Ergebnis etwa 2.47968 eV.
+- Dasselbe Feld: pm direkt aus der Liste waehlen; Zahl bleibt 500, Vorschau wird 5e-10 m.
+- 1 pm eingeben: Vorschau 1e-12 m. Liste mit Touch sowie U/Pfeilen/EXE pruefen.
+- Maximale Elektronengeschwindigkeit: Energie in eV und im gleichwertigen J-Wert eingeben.
+- Einheitenliste abbrechen; Zahl, Einheit und Feldposition muessen unveraendert bleiben.
+- Mehrere Felder mit verschiedenen Einheiten belegen und vor/zurueck gehen.
+- Flaechen cm^2, Zeit ms/min/h, Geschwindigkeit km/h und Winkel Grad/rad pruefen.
+- Alle vier Planck-Messreihen mit gemischten Einheiten; kein doppeltes Multiplizieren mit e oder 1e-9.
+- Anzahlen/einheitenlose Felder ohne Auswahl; Fehler muessen statt SI-Vorschau sichtbar sein.
+- Artikel, Assistent, Bilder, Diagrammachsen/Auto, Ruecknavigation und Beenden stichprobenartig pruefen.
+- Oeffnungsdauer der Einheitenliste und freien RAM am Geraet protokollieren.
+
+## Beta.11: Allgemeine Groessen, Geraetetest offen
+
+Alle drei Dateien aus `physik_hh3_native_v2_0_0_beta_11_test.zip` gemeinsam ersetzen.
+Softwarepruefungen sind keine Geraetefreigabe und keine Laufzeit-/RAM-Messung am ClassPad.
+
+- Zielgroesse suchen: Frequenz, alle Arten; konkrete Periodendauer einer Schwingung markieren.
+  Die passende Frequenz soll direkt erscheinen, andere Arten mit fehlenden Angaben.
+- Was kann ich berechnen?: Frequenz, alle Arten markieren; Energie und Periodendauer pruefen.
+  Die Wege muessen die angenommene Frequenzart nennen und als Voraussetzung kennzeichnen.
+- Voraussetzungen > Zuordnen als bestaetigen; der allgemeine Haken wird durch den konkreten ersetzt.
+- Allgemeine/konkrete Haken wechselseitig setzen; keine doppelten Angaben derselben Familie.
+- Eine allgemeine Frequenz allein darf keine Schwebung aus zwei unabhaengigen Frequenzen liefern.
+- Zwei allgemeine Angaben Spannung und Strom testen; Widerstand/Leistung mit sichtbaren Zuordnungen.
+- Lange Listen per Touch und Tasten, Rueckkehrpositionen, Formelkarte und Rechnerverweis pruefen.
+- Suchdauer und freien RAM bei mehreren allgemeinen Angaben messen; Begrenzungshinweise beachten.
+- Alte sieben Kinematikmasken, Bilder, Artikel und Beenden stichprobenartig pruefen.
+
+## Beta.10: Berechenbare Groessen entdecken, Geraetetest offen
+
+Paket: `physik_hh3_native_v2_0_0_beta_10_test.zip`. Alle drei Dateien gemeinsam ersetzen.
+Automatische Softwarepruefungen sind keine Messung auf dem Taschenrechner.
+
+- Formelassistent oeffnen; beide Einstiege mit Touch und Tasten pruefen.
+- Was kann ich berechnen?: ohne Auswahl Ergebnisse oeffnen; Hinweis statt leerem Weg.
+- U und I im Gleichstromkreis markieren: R und P direkt in der Ergebnisliste finden.
+- P und R markieren: auch U ueber Zwischenschritte finden.
+- Ergebnis oeffnen; Weg, Formelkarte und Rechner besuchen, zur selben Listenposition zurueck.
+- Angaben aendern: alte Ergebnisse duerfen nicht als aktuell angezeigt werden.
+- Unbestaetigte Voraussetzungen im Weg pruefen; Zurueck muss die Ergebnisgruppen aktualisieren.
+- Lange Ergebnis- und Angabenlisten scrollen; Haken und Auswahlposition erhalten.
+- Photonen-Wellenlaenge darf keine Teilchengeschwindigkeit liefern; fehlende Austrittsarbeit
+  darf nicht stillschweigend angenommen werden.
+- Eventuelle Meldung zum begrenzten Suchumfang beachten. Suchdauer und freien RAM am
+  Geraet erfassen; 337.920 Bytes Programmbereich sind kein freier Heap-RAM-Wert.
+- Alte Zielsuche, Rechner, Bilder, Artikelrueckkehr und Beenden stichprobenartig pruefen.
+
+## Beta.8: Monochrome Oberflaeche, Geraetetest offen
+
+Alle drei Dateien aus `physik_hh3_native_v2_0_0_beta_8_test.zip` gemeinsam uebertragen.
+Softwarepruefungen und Bildvorschauen ersetzen keine Geraetefreigabe.
+
+- Schwarze Schrift auf weissen Flaechen; graue Auswahl und klare Kontraste am LCD pruefen.
+- Alle fuenf Hauptfunktionen und Beenden per Touch und Pfeiltasten/EXE erreichen.
+- Untermenues, Artikel, Formeln, Eingaben, Ergebnisse, Diagramme und Bildansicht pruefen.
+- A-Z zeigt sofort 155 Groessen: a/A, Delta, omega und rho unterscheiden.
+- Bis rho scrollen, Formel oeffnen und mit erhaltener Listenposition zurueckkehren.
+- Assistent: R im Gleichstrom-Zusammenhang waehlen; U/I markieren; Wege oeffnen.
+- Alle/passende Angaben umschalten; Haken, Anzahl und Auswahl muessen erhalten bleiben.
+- Aus einem Weg direkt zu Angaben zurueck, I abwaehlen; alte direkte Loesung darf nicht bleiben.
+- Elektronenwellenlaenge aus Spannung: nur die Voraussetzungen des gewaehlten Weges pruefen.
+  Bestaetigen und zurueckgehen; Ergebnisliste muss automatisch aktualisiert werden.
+- Fehlende Groesse als neues Ziel untersuchen; vorhandene Angaben bleiben gesetzt.
+- Artikel-/Bildrueckkehr, 20 Bildwechsel und Beenden zum Launcher pruefen.
+- Lade- und Suchzeiten sowie freien RAM am Geraet erfassen; keine PC-Werte als Geraetewerte ausgeben.
+
+## Beta.7: Formelassistent, Geraetetest offen
+
+Alle drei Dateien aus `physik_hh3_native_v2_0_0_beta_7_test.zip` gemeinsam uebertragen.
+Softwaretests sind keine Geraetefreigabe. Der Programm-Bedarf ist kein Messwert fuer freien RAM.
+
+- Hauptmenue: Theorie, Formeln nach Themen, Formeln A-Z, Formelassistent, Physik-Rechner, Beenden.
+- Assistent per Touch und Tasten bedienen; lange Listen, Haken und Rueckkehrposition pruefen.
+- Ziel R, Angaben U/I im Gleichstrom-Zusammenhang: direkte Formel und Rechnerverweis pruefen.
+- Ziel I, Angaben P/R: direkter Weg; Ziel U mit denselben Angaben: Zwischenschritte pruefen.
+- Photonen: Ziel N, Angaben P/t/lambda; unbestaetigte Modelle getrennt anzeigen und bestaetigen.
+- Photoeffekt: ohne Austrittsarbeit fehlt eine Angabe; fehlende Groesse als Ziel weiter untersuchen.
+- Lichtwellenlaenge darf nicht ohne passenden Zusammenhang eine Materiewelle ersetzen.
+- Unterschiedliche Teilchen, Bauteile, Anfangs-/Endzustaende und Modellvarianten unterscheiden.
+- Lange Wege komplett lesen; Formelkarte und Rechner oeffnen und mit erhaltener Auswahl zurueckkehren.
+- Angaben aendern: alte Wege nicht als aktuelle Loesung verwenden; Suche erneut anzeigen.
+- Neue PDF-Rechner mit Einheitenwahl sowie Null-, Vorzeichen-, Quantenzahl- und Modellgrenzen pruefen.
+- Bestehende Formeln, Artikel und alle Bildtypen inklusive 20 Bildwechseln erneut stichprobenartig pruefen.
+- Ladezeit beim ersten Assistentenaufruf, Suchdauer und freien RAM am Geraet protokollieren.
+- In einer separaten Testkopie alte oder beschaedigte Daten pruefen: verstaendliche Meldung,
+  Rueckkehr ins Hauptmenue; anschliessend alle drei aktuellen Dateien wiederherstellen.
+
 ## Beta.6: Hauptmenue vereinfacht, Geraetetest offen
 
 Paket: `physik_hh3_native_v2_0_0_beta_6_test.zip`. Alle drei Dateien gemeinsam

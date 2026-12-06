@@ -14,5 +14,6 @@ material/
 /native-backups/
 /native/build/
 /native/dist/
+/native/sources/exercises9*.json
 /native/vendor/**/*.o
 /native/vendor/**/*.a

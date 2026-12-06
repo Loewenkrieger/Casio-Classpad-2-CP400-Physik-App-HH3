@@ -1,0 +1,1050 @@
+{
+  "reviewed_quantities": 622,
+  "groups": [
+    {
+      "id": "acceleration",
+      "label": "a - Beschleunigung, alle Arten",
+      "unit": "m/s^2",
+      "members": [
+        "slope.a",
+        "osc.a",
+        "mechanics.a",
+        "kin.a",
+        "osc.amax",
+        "circle.a",
+        "brake.b"
+      ]
+    },
+    {
+      "id": "area",
+      "label": "A - Flaeche, alle Arten",
+      "unit": "m^2",
+      "members": [
+        "geo.A",
+        "coil.A",
+        "ind.A",
+        "cap.A",
+        "field.A",
+        "dc.A",
+        "ind.A1",
+        "ind.A2",
+        "valve9.A"
+      ]
+    },
+    {
+      "id": "amplitude",
+      "label": "A_s - Amplitude, alle Arten",
+      "unit": "m",
+      "members": [
+        "damped.A",
+        "beat9.A1",
+        "beat9.A2",
+        "interference9.A1",
+        "interference9.A2",
+        "interference9.Ar",
+        "osc.A",
+        "travel.A",
+        "beat9.max",
+        "beat9.min"
+      ]
+    },
+    {
+      "id": "angle",
+      "label": "alpha / theta - Winkel, alle Arten",
+      "unit": "rad",
+      "members": [
+        "throw.alpha",
+        "snell.alpha",
+        "slope.alpha",
+        "polar.alpha",
+        "particle.alpha",
+        "mechanics.alpha",
+        "coil.alpha",
+        "ind.alpha",
+        "wire.alpha",
+        "field.alpha",
+        "threefilters9.alpha",
+        "polar.brewster",
+        "snell.critical",
+        "snell.beta",
+        "film.beta",
+        "optact9.beta",
+        "gitter.theta",
+        "bragg.theta",
+        "dark9.theta",
+        "compton.theta",
+        "resolve.thetaSlit",
+        "resolve.thetaRay"
+      ]
+    },
+    {
+      "id": "magnetic_field",
+      "label": "B - Magnetische Flussdichte, alle Arten",
+      "unit": "T",
+      "members": [
+        "longwire.B",
+        "particle.B",
+        "coil.B",
+        "ind.B",
+        "wire.B",
+        "ind.B1",
+        "ind.B2",
+        "ind.Bmax"
+      ]
+    },
+    {
+      "id": "slit_width",
+      "label": "b - Spaltbreite, alle Arten",
+      "unit": "m",
+      "members": [
+        "resolve.b",
+        "dark9.b"
+      ]
+    },
+    {
+      "id": "contexts_lc_C",
+      "label": "C - Kapazitaet, alle Arten",
+      "unit": "F",
+      "members": [
+        "lc.C",
+        "rc_step.C",
+        "cap.C",
+        "time.C",
+        "ac.C"
+      ]
+    },
+    {
+      "id": "measured_light",
+      "label": "c_mess - Gemessene Lichtgeschwindigkeit, alle Arten",
+      "unit": "m/s",
+      "members": [
+        "fizeau9.c",
+        "foucault9.c",
+        "roemer9.c",
+        "modphase9.c",
+        "pulse9.c"
+      ]
+    },
+    {
+      "id": "spring",
+      "label": "D_Feder - Federkonstante, alle Arten",
+      "unit": "N/m",
+      "members": [
+        "damped.D",
+        "osc.D",
+        "valve9.D"
+      ]
+    },
+    {
+      "id": "grating_distance",
+      "label": "d_Gitter - Spalt- und Gitterabstand, alle Arten",
+      "unit": "m",
+      "members": [
+        "gitter.d",
+        "molecule9.d",
+        "bragg.d",
+        "slit.d",
+        "dark9.d"
+      ]
+    },
+    {
+      "id": "plate_distance",
+      "label": "d_Platten - Plattenabstand, alle Arten",
+      "unit": "m",
+      "members": [
+        "drop.d",
+        "cap.d",
+        "field.d",
+        "particle.dfilter"
+      ]
+    },
+    {
+      "id": "mirror_distance",
+      "label": "d_Spiegel - Spiegelentfernung, alle Arten",
+      "unit": "m",
+      "members": [
+        "foucault9.d",
+        "fizeau9.d",
+        "pulse9.d"
+      ]
+    },
+    {
+      "id": "energy_change",
+      "label": "Delta E - Energieaenderung, alle Arten",
+      "unit": "J",
+      "members": [
+        "mechanics.dE",
+        "atom.dE",
+        "box.dE",
+        "bohr.dE",
+        "heat9.U"
+      ]
+    },
+    {
+      "id": "frequency_width",
+      "label": "Delta f - Frequenzbreite, alle Arten",
+      "unit": "Hz",
+      "members": [
+        "lc.df",
+        "fourier.dfSchool",
+        "fourier.df",
+        "fourier.sf",
+        "fourier.sfmin"
+      ]
+    },
+    {
+      "id": "path_difference",
+      "label": "Delta s - Wegunterschied, alle Arten",
+      "unit": "m",
+      "members": [
+        "roemer9.s",
+        "modphase9.s",
+        "film.path",
+        "pulse9.s",
+        "interference9.ds"
+      ]
+    },
+    {
+      "id": "time_interval",
+      "label": "Delta t - Zeitintervall, alle Arten",
+      "unit": "s",
+      "members": [
+        "ind.dt",
+        "body.dt",
+        "wavephase.dt",
+        "modphase9.t",
+        "roemer9.t",
+        "pulse9.dt"
+      ]
+    },
+    {
+      "id": "pulse_width",
+      "label": "Delta t_Puls - Zeitbreite, alle Arten",
+      "unit": "s",
+      "members": [
+        "fourier.dtSchool",
+        "fourier.dt",
+        "fourier.st",
+        "fourier.stmin"
+      ]
+    },
+    {
+      "id": "contexts_slit_dx",
+      "label": "delta x - Interferenz-Streifenabstand, alle Arten",
+      "unit": "m",
+      "members": [
+        "slit.dx",
+        "foucault9.dx",
+        "wavephase.dx"
+      ]
+    },
+    {
+      "id": "electric_field",
+      "label": "E - Elektrische Feldstaerke, alle Arten",
+      "unit": "V/m",
+      "members": [
+        "particle.E",
+        "field.E",
+        "field.E0"
+      ]
+    },
+    {
+      "id": "energy",
+      "label": "E - Energie, alle Arten",
+      "unit": "J",
+      "members": [
+        "body.E0",
+        "bohr.total",
+        "lc.Ec",
+        "cap.W",
+        "bohr.V",
+        "atom.Ef",
+        "photon.total",
+        "lc.E",
+        "osc.E",
+        "mechanics.E",
+        "atom.Ei",
+        "bohr.ion",
+        "electron.K",
+        "particle.K",
+        "body.K",
+        "osc.K",
+        "mechanics.K",
+        "bohr.K",
+        "photo.K",
+        "atom.after",
+        "atom.before",
+        "lc.Em",
+        "coil.W",
+        "atom.threshold",
+        "box.E",
+        "bohr.E",
+        "atom.photonE",
+        "photon.E",
+        "mechanics.V",
+        "laser.E",
+        "osc.Esp",
+        "cube9.E"
+      ]
+    },
+    {
+      "id": "contexts_cap_er",
+      "label": "epsilon_r - Relative Permittivitaet, alle Arten",
+      "unit": "1",
+      "members": [
+        "cap.er",
+        "field.er"
+      ]
+    },
+    {
+      "id": "frequency",
+      "label": "f - Frequenz, alle Arten",
+      "unit": "Hz",
+      "members": [
+        "standing.f",
+        "photon.f",
+        "wave.f",
+        "osc.f",
+        "travel.f",
+        "ind.f",
+        "ac.f",
+        "bohr.f",
+        "atom.f",
+        "beat9.f1",
+        "beat9.f2",
+        "lc.f",
+        "photo.fg",
+        "modphase9.f",
+        "fizeau9.f",
+        "beat9.df"
+      ]
+    },
+    {
+      "id": "force",
+      "label": "F - Kraft, alle Arten",
+      "unit": "N",
+      "members": [
+        "body.F",
+        "mechanics.F",
+        "wire.F",
+        "damped.F0",
+        "osc.F",
+        "field.F",
+        "mechanics.FG",
+        "slope.FH",
+        "particle.F",
+        "slope.N",
+        "mechanics.FN",
+        "slope.FR",
+        "mechanics.FR",
+        "circle.F"
+      ]
+    },
+    {
+      "id": "gravity",
+      "label": "g - Fallbeschleunigung, alle Arten",
+      "unit": "m/s^2",
+      "members": [
+        "brake.g",
+        "drop.g",
+        "throw.g",
+        "slope.g",
+        "osc.g",
+        "mechanics.g",
+        "molecule9.g"
+      ]
+    },
+    {
+      "id": "intensity",
+      "label": "I - Lichtintensitaet, alle Arten",
+      "unit": "W/m^2",
+      "members": [
+        "polar.I",
+        "intensity9.I1",
+        "intensity9.I2",
+        "polar.I0",
+        "threefilters9.I1",
+        "threefilters9.I3",
+        "peak9.one",
+        "intensity9.I",
+        "intensity9.max",
+        "intensity9.min",
+        "peak9.I",
+        "polar.Iun",
+        "threefilters9.I0"
+      ]
+    },
+    {
+      "id": "current",
+      "label": "I - Stromstaerke, alle Arten",
+      "unit": "A",
+      "members": [
+        "rc_step.I",
+        "rl_step.I",
+        "longwire.I",
+        "lc.I",
+        "coil.I",
+        "eff.I",
+        "wire.I",
+        "dc.I",
+        "rl_step.I0",
+        "lc.I0",
+        "ac.I0",
+        "ind.I1",
+        "eff.I1",
+        "wire.I1",
+        "trafo.I1",
+        "ind.I2",
+        "eff.I2",
+        "wire.I2",
+        "trafo.I2",
+        "lc.Ieff",
+        "ac.I",
+        "rl_step.Iend"
+      ]
+    },
+    {
+      "id": "diffraction_order",
+      "label": "k - Beugungs- und Interferenzordnung, alle Arten",
+      "unit": "",
+      "members": [
+        "dark9.j",
+        "gitter.k",
+        "resolve.k",
+        "bragg.n",
+        "molecule9.k",
+        "holo9.m",
+        "paths9.m",
+        "newton9.m",
+        "multipath9.n",
+        "dark9.n"
+      ]
+    },
+    {
+      "id": "contexts_rl_step_L",
+      "label": "L - Induktivitaet, alle Arten",
+      "unit": "H",
+      "members": [
+        "rl_step.L",
+        "lc.L",
+        "coil.L",
+        "ind.L",
+        "time.L",
+        "ac.L"
+      ]
+    },
+    {
+      "id": "length",
+      "label": "l - Laenge, alle Arten",
+      "unit": "m",
+      "members": [
+        "osc.l",
+        "optact9.l",
+        "ind.l",
+        "wire.l",
+        "coil.l",
+        "halving9.L0",
+        "halving9.Ln",
+        "standing.L",
+        "coil.wireL",
+        "dc.l",
+        "coil.lm",
+        "laser.L",
+        "paths9.L"
+      ]
+    },
+    {
+      "id": "screen_distance",
+      "label": "L - Schirmabstand, alle Arten",
+      "unit": "m",
+      "members": [
+        "gitter.D",
+        "bragg.D",
+        "slit.D",
+        "molecule9.L",
+        "dark9.L"
+      ]
+    },
+    {
+      "id": "wavelength",
+      "label": "lambda - Wellenlaenge, alle Arten",
+      "unit": "m",
+      "members": [
+        "bragg.lambda",
+        "compton.lambda",
+        "moseley.lambda",
+        "photon.lambda",
+        "resolve.lambda",
+        "standing.lambda",
+        "slit.lambda",
+        "gitter.lambda",
+        "wave.lambda",
+        "dark9.lambda",
+        "newton9.lambda",
+        "travel.lambda",
+        "michelson9.lambda",
+        "holo9.lambda",
+        "multipath9.lambda",
+        "film.lambda",
+        "snell.l0",
+        "snell.l2",
+        "electron.lambda",
+        "particle.lambda",
+        "photo.lg",
+        "laser.lambda",
+        "xray.lambda",
+        "box.lambda",
+        "atom.lambda",
+        "box.photon",
+        "bohr.lambda",
+        "compton.out"
+      ]
+    },
+    {
+      "id": "mass",
+      "label": "m - Masse, alle Arten",
+      "unit": "kg",
+      "members": [
+        "particle.m",
+        "box.m",
+        "damped.m",
+        "body.m",
+        "slope.m",
+        "osc.m",
+        "mechanics.m",
+        "circle.m",
+        "unc.mass",
+        "stoss.m1",
+        "stoss.m2",
+        "mechanics.m2",
+        "dalton9.m1",
+        "dalton9.m2",
+        "gas9.m"
+      ]
+    },
+    {
+      "id": "friction",
+      "label": "mu - Reibungskoeffizient, alle Arten",
+      "unit": "1",
+      "members": [
+        "mechanics.mu",
+        "brake.mu",
+        "slope.mu"
+      ]
+    },
+    {
+      "id": "contexts_longwire_mur",
+      "label": "mu_r - Relative Permeabilitaet, alle Arten",
+      "unit": "1",
+      "members": [
+        "longwire.mur",
+        "coil.mur"
+      ]
+    },
+    {
+      "id": "principal_quantum",
+      "label": "n - Atomare Hauptquantenzahl, alle Arten",
+      "unit": "1",
+      "members": [
+        "atom.n",
+        "bohr.n",
+        "bohr.nf",
+        "bohr.ni",
+        "orbitcount9.n"
+      ]
+    },
+    {
+      "id": "refractive_index",
+      "label": "n - Brechungsindex, alle Arten",
+      "unit": "1",
+      "members": [
+        "film.n",
+        "polar.n1",
+        "snell.n1",
+        "snell.n2",
+        "polar.n2"
+      ]
+    },
+    {
+      "id": "mode_quantum",
+      "label": "n - Modenquantenzahl, alle Arten",
+      "unit": "1",
+      "members": [
+        "box.n",
+        "standing.n",
+        "box.nf",
+        "box.ni",
+        "cube9.nx",
+        "cube9.ny",
+        "cube9.nz"
+      ]
+    },
+    {
+      "id": "turn_count",
+      "label": "N - Windungszahl, alle Arten",
+      "unit": "1",
+      "members": [
+        "coil.N",
+        "ind.N",
+        "trafo.N1",
+        "trafo.N2"
+      ]
+    },
+    {
+      "id": "slit_count",
+      "label": "N_Spalte - Spaltzahl, alle Arten",
+      "unit": "1",
+      "members": [
+        "resolve.N",
+        "peak9.N",
+        "multipath9.N"
+      ]
+    },
+    {
+      "id": "angular_frequency",
+      "label": "omega - Kreisfrequenz / Winkelgeschwindigkeit, alle Arten",
+      "unit": "rad/s",
+      "members": [
+        "damped.w",
+        "osc.omega",
+        "travel.omega",
+        "foucault9.omega",
+        "circle.omega",
+        "ac.omega",
+        "lc.omega",
+        "damped.w0",
+        "damped.wd"
+      ]
+    },
+    {
+      "id": "pressure",
+      "label": "p - Druck, alle Arten",
+      "unit": "Pa",
+      "members": [
+        "valve9.po",
+        "gas9.p",
+        "gas9.p2",
+        "valve9.pi"
+      ]
+    },
+    {
+      "id": "momentum",
+      "label": "p - Impuls, alle Arten",
+      "unit": "kg*m/s",
+      "members": [
+        "electron.p",
+        "particle.p",
+        "body.p",
+        "box.p",
+        "photon.p"
+      ]
+    },
+    {
+      "id": "power",
+      "label": "P - Leistung, alle Arten",
+      "unit": "W",
+      "members": [
+        "photon.P",
+        "dc.P",
+        "ac.P",
+        "eff.Pin",
+        "laser.P",
+        "eff.Pout",
+        "lc.P",
+        "eff.Pv"
+      ]
+    },
+    {
+      "id": "phase",
+      "label": "phi - Phase / Phasendifferenz, alle Arten",
+      "unit": "rad",
+      "members": [
+        "film.phase",
+        "film.reflex",
+        "modphase9.phi",
+        "interference9.phase",
+        "interference9.source",
+        "wavephase.pt",
+        "wavephase.px",
+        "osc.phase",
+        "travel.phase",
+        "ac.phi",
+        "travel.phase0",
+        "lc.phase0",
+        "osc.phase0"
+      ]
+    },
+    {
+      "id": "wavefunction",
+      "label": "psi - Wellenfunktion, alle Arten",
+      "unit": "1/sqrt(m)",
+      "members": [
+        "box.psi",
+        "density9.psi"
+      ]
+    },
+    {
+      "id": "charge",
+      "label": "q - Elektrische Ladung, alle Arten",
+      "unit": "C",
+      "members": [
+        "rc_step.Q",
+        "drop.q",
+        "particle.q",
+        "lc.Q",
+        "cap.Q",
+        "field.q",
+        "dc.Q",
+        "field.q1",
+        "field.q2",
+        "field.qenc",
+        "lc.Qmax"
+      ]
+    },
+    {
+      "id": "heat",
+      "label": "Q - Waerme, alle Arten",
+      "unit": "J",
+      "members": [
+        "cycle9.Qout",
+        "heat9.Q",
+        "cycle9.Qin"
+      ]
+    },
+    {
+      "id": "reactive_power",
+      "label": "Q_blind - Blindleistung, alle Arten",
+      "unit": "var",
+      "members": [
+        "ac.Q",
+        "ac.QC",
+        "ac.QL"
+      ]
+    },
+    {
+      "id": "resistance",
+      "label": "R - Ohmscher Widerstand, alle Arten",
+      "unit": "Ohm",
+      "members": [
+        "lc.R",
+        "rc_step.R",
+        "eff.R",
+        "time.R",
+        "dc.R",
+        "ac.R",
+        "rl_step.R"
+      ]
+    },
+    {
+      "id": "radius",
+      "label": "r - Radius / radialer Abstand, alle Arten",
+      "unit": "m",
+      "members": [
+        "longwire.r",
+        "bragg.R",
+        "particle.r",
+        "geo.r",
+        "mechanics.r",
+        "circle.r",
+        "field.r",
+        "drop.r",
+        "coil.ra",
+        "molecule9.r",
+        "coil.ri",
+        "newton9.R",
+        "coil.rm",
+        "bohr.r",
+        "newton9.r",
+        "holo9.r"
+      ]
+    },
+    {
+      "id": "density",
+      "label": "rho - Massendichte, alle Arten",
+      "unit": "kg/m^3",
+      "members": [
+        "drop.air",
+        "drop.rho"
+      ]
+    },
+    {
+      "id": "period",
+      "label": "T - Periodendauer, alle Arten",
+      "unit": "s",
+      "members": [
+        "lc.T",
+        "osc.T",
+        "travel.T",
+        "circle.T",
+        "beat9.T"
+      ]
+    },
+    {
+      "id": "temperature",
+      "label": "T - Temperatur, alle Arten",
+      "unit": "K",
+      "members": [
+        "gas9.T",
+        "gas9.T2",
+        "cycle9.hot",
+        "cycle9.cold"
+      ]
+    },
+    {
+      "id": "time",
+      "label": "t - Zeit, alle Arten",
+      "unit": "s",
+      "members": [
+        "body.t",
+        "rl_step.t",
+        "rc_step.t",
+        "photon.t",
+        "lc.t",
+        "throw.t",
+        "osc.t",
+        "travel.t",
+        "mechanics.t",
+        "dc.t",
+        "kin.t",
+        "body.t0",
+        "brake.tb",
+        "laser.t",
+        "brake.tr"
+      ]
+    },
+    {
+      "id": "time_constant",
+      "label": "tau - Zeitkonstante, alle Arten",
+      "unit": "s",
+      "members": [
+        "rc_step.tau",
+        "time.tauRC",
+        "rl_step.tau",
+        "time.tauRL"
+      ]
+    },
+    {
+      "id": "voltage",
+      "label": "U - Spannung, alle Arten",
+      "unit": "V",
+      "members": [
+        "eff.U",
+        "field.U",
+        "dc.U",
+        "rl_step.U",
+        "xray.U",
+        "drop.U",
+        "rc_step.U0",
+        "lc.U0",
+        "ind.Umax",
+        "ac.U0",
+        "eff.U1",
+        "trafo.U1",
+        "eff.U2",
+        "trafo.U2",
+        "particle.U",
+        "electron.U",
+        "lc.U",
+        "cap.U",
+        "rc_step.U",
+        "ac.UC0",
+        "ac.U",
+        "particle.Ufilter",
+        "photo.Ug",
+        "ind.U",
+        "ind.Uabs",
+        "ac.UL0",
+        "rc_step.Uend"
+      ]
+    },
+    {
+      "id": "speed",
+      "label": "v - Geschwindigkeit, alle Arten",
+      "unit": "m/s",
+      "members": [
+        "stoss.u",
+        "stoss.u1",
+        "stoss.u2",
+        "electron.v",
+        "kin.v",
+        "particle.v",
+        "body.v",
+        "osc.v",
+        "mechanics.v",
+        "circle.v",
+        "ind.v",
+        "throw.v",
+        "kin.u",
+        "mechanics.u",
+        "brake.v",
+        "throw.v0",
+        "stoss.v1",
+        "stoss.v2",
+        "bohr.v",
+        "photo.vmax",
+        "osc.vmax",
+        "collision9.v",
+        "standing.v",
+        "wave.v",
+        "throw.vx",
+        "throw.vy",
+        "throw.vy0"
+      ]
+    },
+    {
+      "id": "volume",
+      "label": "V - Volumen, alle Arten",
+      "unit": "m^3",
+      "members": [
+        "coil.V",
+        "drop.V",
+        "gas9.V",
+        "heat9.V2"
+      ]
+    },
+    {
+      "id": "work",
+      "label": "W - Arbeit, alle Arten",
+      "unit": "J",
+      "members": [
+        "mechanics.W",
+        "photo.W",
+        "heat9.W",
+        "dc.W",
+        "cycle9.W",
+        "mechanics.WR"
+      ]
+    },
+    {
+      "id": "position",
+      "label": "x / y - Ort / Auslenkung, alle Arten",
+      "unit": "m",
+      "members": [
+        "kin.x",
+        "throw.x",
+        "box.x",
+        "osc.x",
+        "travel.x",
+        "kin.x0",
+        "valve9.x",
+        "travel.y",
+        "throw.y",
+        "throw.y0",
+        "molecule9.x",
+        "molecule9.y"
+      ]
+    },
+    {
+      "id": "nuclear_charge",
+      "label": "Z - Kernladungszahl, alle Arten",
+      "unit": "1",
+      "members": [
+        "moseley.Z",
+        "bohr.Z"
+      ]
+    }
+  ],
+  "individual": [
+    "wire.a",
+    "geo.a",
+    "box.a",
+    "cube9.a",
+    "halving9.a",
+    "optact9.specific",
+    "damped.b",
+    "geo.b",
+    "dark9.ratio",
+    "body.beta",
+    "optact9.C",
+    "heat9.cp",
+    "heat9.cv",
+    "travel.c",
+    "ac.cos",
+    "geo.d",
+    "resolve.D",
+    "ind.d",
+    "film.d",
+    "coil.wireD",
+    "newton9.d",
+    "molecule9.D",
+    "damped.delta",
+    "ind.dA",
+    "ind.dB",
+    "ind.dI",
+    "compton.shift",
+    "body.dp",
+    "ind.dPhi",
+    "atom.dU",
+    "resolve.dl",
+    "heat9.dT",
+    "kin.dx",
+    "michelson9.dx",
+    "eff.eta",
+    "cycle9.eta",
+    "body.gamma",
+    "fourier.Gamma",
+    "mechanics.h",
+    "coil.H",
+    "laser.k",
+    "travel.k",
+    "foucault9.L",
+    "bohr.L",
+    "radial9.l",
+    "orbitcount9.l",
+    "photon.meq",
+    "modphase9.m",
+    "molecule9.N",
+    "halving9.n",
+    "halving9.nmin",
+    "orbitcount9.Nn",
+    "orbitcount9.Ntotal",
+    "orbitcount9.Nl",
+    "photon.N",
+    "radial9.nodes",
+    "atom.shell",
+    "radial9.n",
+    "michelson9.N",
+    "fizeau9.N",
+    "coil.Phi",
+    "ind.Phi1",
+    "ind.Phi2",
+    "field.Phi",
+    "field.PhiClosed",
+    "particle.qm",
+    "lc.quality",
+    "pulse9.scale",
+    "resolve.R",
+    "dalton9.ratio",
+    "gas9.R",
+    "density9.rho",
+    "dc.rho",
+    "ac.S",
+    "mechanics.s",
+    "brake.s",
+    "brake.sb",
+    "cube9.Sf",
+    "cube9.Si",
+    "brake.sr",
+    "moseley.sigma",
+    "multipath9.sigma",
+    "unc.sp",
+    "unc.spmin",
+    "unc.sv",
+    "unc.svmin",
+    "unc.sx",
+    "unc.sxmin",
+    "ac.sin",
+    "fourier.life",
+    "coil.turnU",
+    "intensity9.V",
+    "gitter.x",
+    "ac.XC",
+    "ac.XL",
+    "dark9.x",
+    "pulse9.screen",
+    "paths9.x",
+    "ac.Z",
+    "coil.layers",
+    "holo9.z"
+  ]
+}

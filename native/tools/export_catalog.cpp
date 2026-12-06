@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "extensions.hpp"
+#include "kinematics.hpp"
 #include <fstream>
 #include <iostream>
 
@@ -13,13 +14,20 @@ Value params(const std::vector<Parameter>& values){std::vector<Value> result;for
 void sized(std::ofstream& out,const std::string& bytes){const uint32_t length=bytes.size();for(int shift=24;shift>=0;shift-=8)out.put((length>>shift)&255);out.write(bytes.data(),bytes.size());}
 }
 int main(){
-  std::ofstream out("build/catalog-records.bin",std::ios::binary);out<<"PCNATIVE1\n";unsigned count=0;
-  for(const auto& category:nativeCategories())for(const auto& w:nativeCatalog(category.id)){
+  std::ofstream out("build/catalog-records.bin",std::ios::binary),labels("build/catalog-labels.bin",std::ios::binary);
+  out<<"PCNATIVE1\n";labels<<"PCNCATS1\n";unsigned count=0;
+  for(const auto& category:nativeCategories()){
+    sized(labels,category.id);sized(labels,category.title);
+    for(const auto& w:nativeCatalog(category.id)){
     const auto& c=w.calculation;
     const auto record=encodeRecord(tuple({text(c.title),text(c.formula),text(c.name),text(c.unit),text(c.id),params(c.parameters),
       strings(w.defaults),number(w.minCount),number(w.maxCount),params(w.repeated),strings(w.repeatedDefaults)}));
     sized(out,category.id);sized(out,record);++count;
+    }
   }
-  out.close();if(!out.good())return 1;
+  out.close();labels.close();if(!out.good()||!labels.good())return 1;
+  std::ofstream kin("build/kinematics-records.bin",std::ios::binary);kin<<"PCNKIN11\n";
+  for(const auto& c:kinematicsCatalog())sized(kin,encodeRecord(tuple({text(c.title),text(c.formula),text(c.name),text(c.unit),params(c.parameters),text(c.id)})));
+  kin.close();if(!kin.good())return 1;
   std::cout<<"PASS EXPORT: "<<count<<" native workflow records\n";
 }

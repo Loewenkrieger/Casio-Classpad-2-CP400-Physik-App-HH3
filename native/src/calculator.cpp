@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "calculator.hpp"
+#include "extensions.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -16,10 +17,10 @@ struct Engine {
   double finite(double value){if(!std::isfinite(value))return fail("Zahl nicht endlich / zu gross");return value;}
   double positive(double value){if(!std::isfinite(value)||value<=0){fail("Wert muss groesser als 0 sein");return 1;}return value;}
   double nonnegative(double value){if(!std::isfinite(value)||value<0)return fail("Wert darf nicht negativ sein");return value;}
-  double natural(double value){value=positive(value);if(value!=std::floor(value)){fail("Quantenzahl muss ganzzahlig sein");return 1;}return value;}
+  double natural(double value){value=positive(value);if(value!=std::floor(value)){fail(PHYSIK_NOTE(338,"Quantenzahl muss ganzzahlig sein"));return 1;}return value;}
   double need_nonzero(double value,const std::string& name){if(value==0){fail(name+" darf nicht 0 sein");return 1;}return value;}
   double need_sqrt(double value){if(value<0){fail("Wurzel aus negativer Zahl");return 1;}return std::sqrt(value);}
-  double classical_v(double value){if(value>=LIGHT_C*.1)return fail("v >= 0.1 c: relativistisch rechnen");return value;}
+  double classical_v(double value){if(value>=LIGHT_C*.1)return fail(PHYSIK_NOTE(339,"v >= 0.1 c: relativistisch rechnen"));return value;}
   double box_energy(double a,double n,double mass=ELECTRON_MASS){double p=H_PLANCK*natural(n)/(2*positive(a));return (p/positive(mass))*p/2;}
 #include "equations.inc"
 };
@@ -37,31 +38,23 @@ bool calculationRecord(const Value& value,Calculation& result,std::string& error
   }
   return true;
 }
-std::vector<Unit> unitOptions(const std::string& unit){
-  if(unit=="m")return {{"m",1},{"nm",1e-9},{"pm",1e-12},{"um",1e-6},{"mm",1e-3}};
-  if(unit=="J")return {{"J",1},{"eV",charge},{"keV",charge*1000}};
-  if(unit=="V")return {{"V",1},{"kV",1000}};
-  if(unit=="s")return {{"s",1},{"ns",1e-9},{"ps",1e-12},{"fs",1e-15}};
-  if(unit=="Hz")return {{"Hz",1},{"THz",1e12}};
-  return {{unit,1}};
-}
 bool parseNumber(std::string value,double scale,double& result,std::string& error){
   error.clear();result=0;
   if(value.empty()||value.size()>96){error="Bitte eine Zahl eingeben";return false;}
   for(char& c:value){if(c==',')c='.';if(std::string("0123456789.+-eE").find(c)==std::string::npos){error="Ungueltige Zahl";return false;}}
   char* end=nullptr;const double raw=std::strtod(value.c_str(),&end);
-  if(end==value.c_str()||*end||!std::isfinite(raw)||!std::isfinite(scale)||scale<=0){error="Ungueltige oder zu grosse Zahl";return false;}
+  if(end==value.c_str()||*end||!std::isfinite(raw)||!std::isfinite(scale)||scale<=0){error=PHYSIK_NOTE(340,"Ungueltige oder zu grosse Zahl");return false;}
   bool nonzero=false;for(char c:value){if(c=='e'||c=='E')break;if(c>='1'&&c<='9')nonzero=true;}
   result=raw*scale;
   if(!std::isfinite(result)){error="Zahl nach Umrechnung zu gross";return false;}
-  if((raw==0&&nonzero)||(raw!=0&&result==0)){error="Wert zu klein fuer diese Laufzeit";return false;}
+  if((raw==0&&nonzero)||(raw!=0&&result==0)){error=PHYSIK_NOTE(341,"Wert zu klein fuer diese Laufzeit");return false;}
   return true;
 }
 std::string formatNumber(double value){
   return formatNumber(value,6);
 }
 std::string formatNumber(double value,unsigned significantDigits){
-  if(!std::isfinite(value))return "[Zahlenbereich ueberschritten]";
+  if(!std::isfinite(value))return PHYSIK_NOTE(342,"[Zahlenbereich ueberschritten]");
   if(value==0)return "0";
   significantDigits=std::clamp(significantDigits,1u,15u);
   const bool negative=value<0;double scaled=std::abs(value);int exponent=0;
@@ -95,26 +88,26 @@ bool calculate(const Calculation& calc,const std::vector<double>& values,double&
   if(values.size()!=calc.parameters.size()||values.empty()||calc.id.rfind("FIT_",0)==0){error="Falsche Anzahl Eingaben";return false;}
   for(double value:values)if(!std::isfinite(value)){error="Zahl nicht endlich / zu gross";return false;}
   Engine engine;
-  if(engine.expectedCount(calc.id)!=static_cast<int>(values.size())){error="Unbekannte Formel oder unpassende Eingaben";return false;}
+  if(engine.expectedCount(calc.id)!=static_cast<int>(values.size())){error=PHYSIK_NOTE(343,"Unbekannte Formel oder unpassende Eingaben");return false;}
   result=engine.finite(engine.classic(calc.id,values));error=engine.error;return error.empty();
 }
 bool fitPlanck(const std::vector<std::pair<double,double>>& points,bool wavelength,Fit& result,std::string& error){
   error.clear();result={};
-  if(points.size()<2||points.size()>10){error="2 bis 10 Messpunkte erforderlich";return false;}
+  if(points.size()<2||points.size()>10){error=PHYSIK_NOTE(344,"2 bis 10 Messpunkte erforderlich");return false;}
   std::vector<double> x,y;double xm=0,ym=0;
   for(auto [a,b]:points){if(!std::isfinite(a)||!std::isfinite(b)||a<=0||b<0){error="Messwerte: x > 0 und y >= 0";return false;}
     const double xx=(wavelength?light/a:a)/1e14,yy=wavelength?b/charge:b;
-    if(!std::isfinite(xx)||!std::isfinite(yy)){error="Messwerte ausserhalb des Zahlenbereichs";return false;}
+    if(!std::isfinite(xx)||!std::isfinite(yy)){error=PHYSIK_NOTE(345,"Messwerte ausserhalb des Zahlenbereichs");return false;}
     x.push_back(xx);y.push_back(yy);xm+=xx;ym+=yy;
   }
   xm/=points.size();ym/=points.size();double spread=0,cross=0;
   for(size_t i=0;i<x.size();++i){spread+=(x[i]-xm)*(x[i]-xm);cross+=(x[i]-xm)*(y[i]-ym);}
-  if(!std::isfinite(spread)||spread<=0){error="Frequenzen muessen verschieden sein";return false;}
+  if(!std::isfinite(spread)||spread<=0){error=PHYSIK_NOTE(346,"Frequenzen muessen verschieden sein");return false;}
   const double slope=cross/spread,intercept=ym-slope*xm;
-  if(!std::isfinite(slope)||slope<=0||intercept>0){error="Fit ergibt unphysikalische Steigung oder Austrittsarbeit";return false;}
+  if(!std::isfinite(slope)||slope<=0||intercept>0){error=PHYSIK_NOTE(347,"Fit ergibt unphysikalische Steigung oder Austrittsarbeit");return false;}
   double residual=0;for(size_t i=0;i<x.size();++i){const double delta=y[i]-slope*x[i]-intercept;residual+=delta*delta;}
   result={slope*charge/1e14,-intercept*charge,0,std::sqrt(residual/x.size())};result.threshold=result.work/result.h;
-  if(!std::isfinite(result.h)||result.h<=0||!std::isfinite(result.work)||!std::isfinite(result.threshold)||!std::isfinite(result.rms)){error="Fit ausserhalb des Zahlenbereichs";return false;}
+  if(!std::isfinite(result.h)||result.h<=0||!std::isfinite(result.work)||!std::isfinite(result.threshold)||!std::isfinite(result.rms)){error=PHYSIK_NOTE(348,"Fit ausserhalb des Zahlenbereichs");return false;}
   return true;
 }
 }

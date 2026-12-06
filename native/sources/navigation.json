@@ -4,379 +4,212 @@
     "wissen.txt": "4ef9d73f2eb2d33dc50973122d48ce86596234a250d90277452cde915a6b17fb",
     "bilder.dat": "8fd93e7e62d7e61d85decd1273639dedf607a8bfcb52240ac8ed530ea0a529a3"
   },
-  "teacher_root": "E:/Leon/01_Schule/Physik/Physik-Ordner",
   "topics": [
     {
       "id": "00",
-      "label": "00 Kinematik",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/00-Kinematik"
+      "label": "00 Kinematik"
     },
     {
       "id": "01",
-      "label": "01 Erhaltungssaetze",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/01-Erhaltungssaetze-Anwendung"
+      "label": "01 Erhaltungssaetze"
     },
     {
       "id": "02",
-      "label": "02 Kraefte",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/02-Kraefte"
+      "label": "02 Kraefte"
     },
     {
       "id": "03",
-      "label": "03 Bewegung / Wurf",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/03-Bewegung-waagerechter-Wurf"
+      "label": "03 Bewegung / Wurf"
     },
     {
       "id": "04",
-      "label": "04 Elektrische Felder",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/04-Elektrische-Felder"
+      "label": "04 Elektrische Felder"
     },
     {
       "id": "05",
-      "label": "05 Magnetisches Feld",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/05-Magnetisches-Feld"
+      "label": "05 Magnetisches Feld"
     },
     {
       "id": "06",
-      "label": "06 Teilchen in Feldern",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/06-Teilchen-in-Feldern"
+      "label": "06 Teilchen in Feldern"
     },
     {
       "id": "07",
-      "label": "07 Elektromagn. Induktion",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/07-Elektromagnetische-Induktion"
+      "label": "07 Elektromagn. Induktion"
     },
     {
       "id": "08",
-      "label": "08 Modellbildung / Simulation",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/08-Modellbildung-Simulation"
+      "label": "08 Modellbildung / Simulation"
     },
     {
       "id": "09",
-      "label": "09 Schwingungen",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/09-Schwingungen"
+      "label": "09 Schwingungen"
     },
     {
       "id": "10",
-      "label": "10 Wellen",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/10-Wellen"
+      "label": "10 Wellen"
     },
     {
       "id": "11",
-      "label": "11 Quantenphysik",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/11-Quantenphysik"
+      "label": "11 Quantenphysik"
     },
     {
       "id": "12",
-      "label": "12 Grundlagen Atomphysik",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/12-Grundlagen-Atomphysik"
+      "label": "12 Grundlagen Atomphysik"
     },
     {
       "id": "abi",
-      "label": "Abiturvorbereitung",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/Abiturvorbereitung"
+      "label": "Abiturvorbereitung"
     },
     {
       "id": "other",
-      "label": "Sonstiges",
-      "source_path": "E:/Leon/01_Schule/Physik/Physik-Ordner/sonstiges"
+      "label": "Sonstiges"
     }
   ],
   "groups": {
     "overview": {
-      "label": "Ueberblick und Orientierung",
-      "source_files": []
+      "label": "Ueberblick und Orientierung"
     },
     "kinematics": {
-      "label": "Geradlinige Bewegung und Diagramme",
-      "source_files": [
-        "00-Kinematik/\u00dcA_geradlinige Bewegung.pdf",
-        "00-Kinematik/AB_Steigung Fl\u00e4chen von Graphen.pdf"
-      ]
+      "label": "Geradlinige Bewegung und Diagramme"
     },
     "projectile": {
-      "label": "Fall, Wurf und Begegnung",
-      "source_files": [
-        "03-Bewegung-waagerechter-Wurf/Aufgaben_Wurfbewegungen_Aufgaben.pdf",
-        "03-Bewegung-waagerechter-Wurf/AB_\u00dcberholvorgang.pdf"
-      ]
+      "label": "Fall, Wurf und Begegnung"
     },
     "energy": {
-      "label": "Energie, Arbeit und Leistung",
-      "source_files": [
-        "01-Erhaltungssaetze-Anwendung/Aufgabe_Energie in Halfpipe mit Reibung.pdf"
-      ]
+      "label": "Energie, Arbeit und Leistung"
     },
     "momentum": {
-      "label": "Impuls und Stoesse",
-      "source_files": [
-        "01-Erhaltungssaetze-Anwendung/Herleitung Impuls + \u00dcA.pdf"
-      ]
+      "label": "Impuls und Stoesse"
     },
     "forces": {
-      "label": "Newton, Reibung und Gewicht",
-      "source_files": [
-        "02-Kraefte/\u00dcA_Kr\u00e4fte_Folien_Aufgaben_Lsg_2025.pdf"
-      ]
+      "label": "Newton, Reibung und Gewicht"
     },
     "circle": {
-      "label": "Kreisbewegung und Radialkraft",
-      "source_files": [
-        "02-Kraefte/\u00dcA_Kreisbewegung_Folien_Aufgaben_Lsg_2025.pdf"
-      ]
+      "label": "Kreisbewegung und Radialkraft"
     },
     "efield": {
-      "label": "Elektrisches Feld und Coulomb",
-      "source_files": [
-        "04-Elektrische-Felder/AB_elektrische Feldst\u00e4rke.pdf",
-        "04-Elektrische-Felder/AB_\u00dcberlagerung E-Feld.pdf"
-      ]
+      "label": "Elektrisches Feld und Coulomb"
     },
     "capacitor": {
-      "label": "Kondensator und Feldenergie",
-      "source_files": [
-        "04-Elektrische-Felder/IQB_Defibrillatoren (Kondensator).pdf"
-      ]
+      "label": "Kondensator und Feldenergie"
     },
     "rc": {
-      "label": "RC-Laden und Entladen",
-      "source_files": [
-        "08-Modellbildung-Simulation/weitere Materialien/Aufgabe 3.2.a Kondensator Entladekurve.prg"
-      ]
+      "label": "RC-Laden und Entladen"
     },
     "ohm": {
-      "label": "Strom, Widerstand und elektrische Arbeit",
-      "source_files": [
-        "04-Elektrische-Felder/\u00dcA_E-Feld_Folien_Aufgaben_L\u00f6sungen_25.pdf"
-      ]
+      "label": "Strom, Widerstand und elektrische Arbeit"
     },
     "magnetic": {
-      "label": "Magnetfeld, Spule und Ringkern",
-      "source_files": [
-        "05-Magnetisches-Feld/\u00dcA_Folien_B-Feld_2026_mit Lsg.pdf"
-      ]
+      "label": "Magnetfeld, Spule und Ringkern"
     },
     "particles": {
-      "label": "Lorentzkraft, Teilchenbahnen und Filter",
-      "source_files": [
-        "06-Teilchen-in-Feldern/AB_Bewegung Elektron im B-Feld.pdf",
-        "06-Teilchen-in-Feldern/AB_Massenspektrometer und Geschwindigkeitsfilter.pdf"
-      ]
+      "label": "Lorentzkraft, Teilchenbahnen und Filter"
     },
     "accelerator": {
-      "label": "Teilchenbeschleunigung und Zyklotron",
-      "source_files": [
-        "06-Teilchen-in-Feldern/AB_Anwendung Teilchenbeschleuniger.pdf"
-      ]
+      "label": "Teilchenbeschleunigung und Zyklotron"
     },
     "relativity": {
-      "label": "Relativitaet und Teilchenenergie",
-      "source_files": [
-        "06-Teilchen-in-Feldern/AB_Anwendung Teilchenbeschleuniger.pdf"
-      ]
+      "label": "Relativitaet und Teilchenenergie"
     },
     "millikan": {
-      "label": "Millikan und Ladungsquantisierung",
-      "source_files": [
-        "06-Teilchen-in-Feldern/IQB Aufgabe_Millikan.pdf"
-      ]
+      "label": "Millikan und Ladungsquantisierung"
     },
     "concepts": {
-      "label": "Elektrische und magnetische Feldkonzepte",
-      "source_files": [
-        "06-Teilchen-in-Feldern/AB_Konzepte_Elektromagnetismus.pdf"
-      ]
+      "label": "Elektrische und magnetische Feldkonzepte"
     },
     "induction": {
-      "label": "Fluss, Induktion und Lenz",
-      "source_files": [
-        "07-Elektromagnetische-Induktion/AB_Induktion Ableitungsregeln.pdf",
-        "07-Elektromagnetische-Induktion/AB_Lenzsche Regel_mit Lsg.pdf"
-      ]
+      "label": "Fluss, Induktion und Lenz"
     },
     "eddy": {
-      "label": "Wirbelstroeme und Anwendungen",
-      "source_files": [
-        "07-Elektromagnetische-Induktion/AB_Anwendung Wirbelstr\u00f6me.pdf"
-      ]
+      "label": "Wirbelstroeme und Anwendungen"
     },
     "selfinduction": {
-      "label": "Selbstinduktion und Spulenenergie",
-      "source_files": [
-        "07-Elektromagnetische-Induktion/\u00dcA_Folien_Induktion_2026.pdf"
-      ]
+      "label": "Selbstinduktion und Spulenenergie"
     },
     "transformer": {
-      "label": "Transformator und Wirkungsgrad",
-      "source_files": [
-        "07-Elektromagnetische-Induktion/AB_Transformator.pdf"
-      ]
+      "label": "Transformator und Wirkungsgrad"
     },
     "ac": {
-      "label": "Wechselstrom, Widerstaende und Zeiger",
-      "source_files": [
-        "07-Elektromagnetische-Induktion/\u00dcA_Folien_WSK_2026.pdf",
-        "07-Elektromagnetische-Induktion/\u00dcA_Folien_Widerst\u00e4nde im WSK_2026.pdf",
-        "09-Schwingungen/\u00dcA_Wechselstromkreis_Aufgaben.png"
-      ]
+      "label": "Wechselstrom, Widerstaende und Zeiger"
     },
     "lc": {
-      "label": "Elektrische Schwingungen und LC-Kreis",
-      "source_files": [
-        "09-Schwingungen/AB_Schwingkreis_Analogie_Anwendung_\u00dcbungen.pdf"
-      ]
+      "label": "Elektrische Schwingungen und LC-Kreis"
     },
     "mechanical": {
-      "label": "Mechanische Schwingungen und Pendel",
-      "source_files": [
-        "09-Schwingungen/\u00dcA1_mechanische Schwingung_2026.pdf"
-      ]
+      "label": "Mechanische Schwingungen und Pendel"
     },
     "damping": {
-      "label": "Daempfung, Resonanz und Bandbreite",
-      "source_files": [
-        "09-Schwingungen/Resonanz.pdf"
-      ]
+      "label": "Daempfung, Resonanz und Bandbreite"
     },
     "simulation": {
-      "label": "Modellbildung und numerische Simulation",
-      "source_files": [
-        "08-Modellbildung-Simulation/\u00dcA_Simulation_Abi 2013 C1.pdf",
-        "08-Modellbildung-Simulation/\u00dcA_Simulation_Abi 2014 C2.pdf",
-        "08-Modellbildung-Simulation/\u00dcA_Simulation_Abi 2016 C1.pdf"
-      ]
+      "label": "Modellbildung und numerische Simulation"
     },
     "measurement": {
-      "label": "Messreihen, Regression und Unsicherheit",
-      "source_files": [
-        "04-Elektrische-Felder/IQB_Coulombregression_Aufgabe.pdf"
-      ]
+      "label": "Messreihen, Regression und Unsicherheit"
     },
     "units": {
-      "label": "Einheiten und Umrechnungen",
-      "source_files": []
+      "label": "Einheiten und Umrechnungen"
     },
     "constants": {
-      "label": "Konstanten und Materialgroessen",
-      "source_files": []
+      "label": "Konstanten und Materialgroessen"
     },
     "geometry": {
-      "label": "Geometrie und Flaechen",
-      "source_files": []
+      "label": "Geometrie und Flaechen"
     },
     "waves": {
-      "label": "Wellen, Brechung und stehende Wellen",
-      "source_files": [
-        "10-Wellen/AB_stehende Wellen.pdf"
-      ]
+      "label": "Wellen, Brechung und stehende Wellen"
     },
     "diffraction": {
-      "label": "Beugung, Interferenz und Aufloesung",
-      "source_files": [
-        "10-Wellen/AB_Optisches Gitter.pdf",
-        "10-Wellen/AB_Aufl\u00f6sungsverm\u00f6gen optischer Ger\u00e4te.pdf",
-        "11-Quantenphysik/weitere-AB/AB_Wellencharakter von Teilchen.pdf"
-      ]
+      "label": "Beugung, Interferenz und Aufloesung"
     },
     "polarization": {
-      "label": "Polarisation und Malus",
-      "source_files": [
-        "10-Wellen/AB_Polarisation.pdf"
-      ]
+      "label": "Polarisation und Malus"
     },
     "film": {
-      "label": "Interferenz an duennen Schichten",
-      "source_files": [
-        "10-Wellen/AB_Interferenz an d\u00fcnnen Schichten.pdf"
-      ]
+      "label": "Interferenz an duennen Schichten"
     },
     "photons": {
-      "label": "Photonen, Energie und Impuls",
-      "source_files": [
-        "11-Quantenphysik/\u00dcA_Quantenphysik_2026.pdf"
-      ]
+      "label": "Photonen, Energie und Impuls"
     },
     "photoelectric": {
-      "label": "Photoeffekt und Planck-Auswertung",
-      "source_files": [
-        "11-Quantenphysik/AB_\u00dcbersicht_Photoeffekt_Aufgabe.pdf",
-        "11-Quantenphysik/Aufgabe_Planksches Wirkungsquantum.pdf"
-      ]
+      "label": "Photoeffekt und Planck-Auswertung"
     },
     "matter": {
-      "label": "Materiewellen und De Broglie",
-      "source_files": [
-        "11-Quantenphysik/weitere-AB/AB_Wellencharakter von Teilchen.pdf"
-      ]
+      "label": "Materiewellen und De Broglie"
     },
     "quantum": {
-      "label": "Quantenobjekte, Messung und Wahrscheinlichkeit",
-      "source_files": [
-        "11-Quantenphysik/AB_Stationsarbeit_Wesensz\u00fcge der QP.pdf",
-        "11-Quantenphysik/Literatur_Quantenradierer.pdf"
-      ]
+      "label": "Quantenobjekte, Messung und Wahrscheinlichkeit"
     },
     "uncertainty": {
-      "label": "Ort-Impuls-Unbestimmtheit",
-      "source_files": [
-        "11-Quantenphysik/weitere-AB/AB_Unbestimmtheitsrelation.pdf"
-      ]
+      "label": "Ort-Impuls-Unbestimmtheit"
     },
     "fourier": {
-      "label": "Wellenpakete, Pulsdauer und Spektralbreite",
-      "source_files": [
-        "11-Quantenphysik/weitere-AB/AB_Unbestimmtheitsrelation mit Anwendung.pdf"
-      ]
+      "label": "Wellenpakete, Pulsdauer und Spektralbreite"
     },
     "well": {
-      "label": "Potenzialtopf und stehende Quantenzustaende",
-      "source_files": [
-        "12-Grundlagen-Atomphysik/AB_Potenzialtopf.pdf",
-        "12-Grundlagen-Atomphysik/IQB_Potentialtopf.pdf"
-      ]
+      "label": "Potenzialtopf und stehende Quantenzustaende"
     },
     "atom": {
-      "label": "Atommodelle, Orbitale und Schalen",
-      "source_files": [
-        "12-Grundlagen-Atomphysik/AB_Fr\u00fche Atommodelle.pdf",
-        "12-Grundlagen-Atomphysik/AB_Orbitale.pdf"
-      ]
+      "label": "Atommodelle, Orbitale und Schalen"
     },
     "spectra": {
-      "label": "Energieniveaus und Spektren",
-      "source_files": [
-        "12-Grundlagen-Atomphysik/Literatur_Bader_Atommodell und Linienspektrum.pdf"
-      ]
+      "label": "Energieniveaus und Spektren"
     },
     "excitation": {
-      "label": "Anregung und Franck-Hertz",
-      "source_files": [
-        "12-Grundlagen-Atomphysik/AB_Franck-Hertz-Versuch.pdf"
-      ]
+      "label": "Anregung und Franck-Hertz"
     },
     "luminescence": {
-      "label": "Fluoreszenz und Lumineszenz",
-      "source_files": [
-        "12-Grundlagen-Atomphysik/AB_Fluoreszenz mit L\u00f6sung.pdf"
-      ]
+      "label": "Fluoreszenz und Lumineszenz"
     },
     "laser": {
-      "label": "Laser und stimulierte Emission",
-      "source_files": [
-        "12-Grundlagen-Atomphysik/AB_Laser_Aufgabe.pdf"
-      ]
+      "label": "Laser und stimulierte Emission"
     },
     "xray": {
-      "label": "Roentgenstrahlung und Moseley",
-      "source_files": [
-        "12-Grundlagen-Atomphysik/AB_R\u00f6ntgenstrahlung.pdf"
-      ]
+      "label": "Roentgenstrahlung und Moseley"
     },
     "compton": {
-      "label": "Compton-Streuung",
-      "source_files": [
-        "11-Quantenphysik/\u00dcA_Quantenphysik_2026.pdf"
-      ]
+      "label": "Compton-Streuung"
     }
   },
   "quantities": {

@@ -7,12 +7,13 @@
 #include "catalog_data.hpp"
 #include "plot_view.hpp"
 #include "navigation.hpp"
+#include "assistant.hpp"
 
 namespace physik {
 enum Key { Up=256,Down,Left,Right,Enter,Back,Clear };
 class App {
 public:
-  enum Page { Home,Theory,Entries,CalcCategories,Calcs,Article,Image,Form,Message,Chart,TableView };
+  enum Page { Home,Theory,Entries,CalcCategories,Calcs,Article,Image,Form,Message,Chart,TableView,Assist,UnitSelect };
   explicit App(std::string directory):store(directory){nativeDataDirectory(directory);}
   bool running=true,dirty=true;
   Page page=Home;
@@ -28,11 +29,36 @@ public:
 #ifndef PHYSIK_HH3
   size_t loadedNavigationLevels()const;
 #endif
-  enum HomeMenu {TheorySearch,TopicSearch,AlphabetSearch,CalculatorMenu,ExitMenu,HomeCount};
-  static constexpr const char* homeItems[]={"Theorie","Formeln nach Themen","Formeln A-Z","Physik-Rechner","Beenden"};
+  enum HomeMenu {TheorySearch,TopicSearch,AlphabetSearch,AssistantSearch,CalculatorMenu,ExitMenu,HomeCount};
+  static constexpr const char* homeItems[]={"Theorie","Formeln nach Themen","Formeln A-Z","Formelassistent","Physik-Rechner","Beenden"};
 private:
   struct Menu {Page page;std::string title;std::vector<Value> rows;int selected=0,first=0;bool native=false,navigation=false;uint32_t node=UINT32_MAX;};
   std::vector<Menu> menus;
+  Assistant assistant;
+  uint16_t assistantGoal=0;
+  uint16_t assistantFamilyGoal=UINT16_MAX;
+  uint32_t assistantRevision=0;
+  bool assistantAll=false;
+  bool assistantExplore=false;
+  uint32_t assistantExploreRevision=0;
+  uint16_t assistantExploreFocus=UINT16_MAX;
+  int assistantExploreFirst=0;
+  std::string assistantGoalLabel;
+  enum AssistView {AssistGoals,AssistGivens,AssistResults,AssistPath,AssistConditions,AssistStep,AssistModes,AssistExplore};
+  std::vector<AssistantPath> assistantPaths;
+  void openAssistant();
+  void assistantActivate();
+  void assistantMenu(AssistView view,const std::string& heading,std::vector<Value> rows,bool replace=false);
+  AssistView assistantView()const{return static_cast<AssistView>(menus.back().node);}
+  void assistantQuantities(bool given,bool replace=false);
+  void assistantResults(bool replace=false);
+  void assistantDiscover(bool replace=false);
+  void assistantUpdateChecks();
+  void assistantFooter(int button);
+  bool assistantBack();
+  unsigned assistantGivenCount()const;
+  std::string assistantName(uint16_t quantity);
+  std::string assistantDescription(const AssistantPath& path);
   int homeSelection=0,first=0,touchX=-1,touchY=-1,startScroll=0;
   bool dragged=false,cancelled=false,replaceOnType=false;
   std::vector<std::string> lines,ids,messageLines,inputs;
@@ -68,7 +94,7 @@ private:
   void nextPlot(int direction);
   void openAxes();
   void restoreForm();
-  void expandNative(unsigned count);
+  bool expandNative(unsigned count);
   std::vector<Unit> fieldUnits(size_t index)const;
   void ensureVisible();
   void openArticle(const Value& value);

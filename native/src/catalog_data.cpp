@@ -6,14 +6,15 @@
 namespace physik {
 #ifdef PHYSIK_DATA_CATALOG
 namespace {
-struct CatalogEntry {const char* id;uint32_t start,count,width,checksum;};
 #include "catalog_index.inc"
+#include "runtime_notes_index.inc"
 #ifdef PHYSIK_HH3
 std::string directory="\\fls0\\";
 #else
 std::string directory="build/package/";
 #endif
 std::string lastCategory,catalogError;
+std::vector<Calculation> kinematicsCache;
 bool texts(const Value& value,std::vector<std::string>& strings){
   if(value.type!=Value::Tuple)return false;
   for(const auto& item:value.items){if(item.type!=Value::Text)return false;strings.push_back(item.text);}return true;
@@ -36,24 +37,61 @@ bool decodeWorkflow(const Value& value,Workflow& result){
   result=std::move(w);return true;
 }
 }
-void nativeDataDirectory(const std::string& value){directory=value;lastCategory.clear();catalogError.clear();}
+void nativeDataDirectory(const std::string& value){unitDataDirectory(value);if(directory!=value)kinematicsCache.clear();directory=value;lastCategory.clear();catalogError.clear();}
 const std::string& nativeCatalogError(){return catalogError;}
-std::vector<Workflow> dataCatalog(const std::string& category){
-  catalogError.clear();
-  const CatalogEntry* entry=nullptr;for(const auto& candidate:catalogIndex)if(category==candidate.id){entry=&candidate;break;}
-  if(!entry)return {};
-  Store store(directory);std::vector<uint8_t> marker;
-  if(!store.read(0,catalogOffset,std::strlen(catalogMarker),marker)||std::string(marker.begin(),marker.end())!=catalogMarker){
-    catalogError="Rechnerkatalog passt nicht zur App. Alle drei Paketdateien gemeinsam ersetzen.\n"+store.error();return {};
+std::string runtimeNote(unsigned index){
+  Store store(directory);
+  if(index>=runtimeNotesDirectory.count||!store.marker(0,runtimeNotesOffset,runtimeNotesMarker))
+    return "Hinweisdaten passen nicht; alle drei Paketdateien gemeinsam austauschen.";
+  std::string result,tag;
+  if(!store.textRecord(runtimeNotesDirectory,index,result,tag))return store.error();
+  return result;
+}
+const std::vector<Calculation>& dataKinematics(){
+  static const std::vector<Calculation> empty;
+  catalogError.clear();Store store(directory);std::vector<Value> rows;std::vector<Calculation> result;
+  if(!store.marker(0,catalogOffset,catalogMarker)||!store.rows(kinematicsDirectory,0,7,rows,&kinematicsChecksum)){
+    catalogError=store.error();return empty;
   }
-  if(entry->width==0||entry->width>4096||static_cast<uint64_t>(entry->count)*entry->width>131072){catalogError="Ungueltiger Katalogbereich";return {};}
+  if(!kinematicsCache.empty())return kinematicsCache;
+  for(const auto& row:rows){Calculation c;if(!calculationRecord(row,c,catalogError))return empty;result.push_back(std::move(c));}
+  kinematicsCache=std::move(result);return kinematicsCache;
+}
+namespace {
+bool catalogRows(std::vector<Value>& rows){
+  Store store(directory);rows.clear();
+  if(!store.marker(0,catalogOffset,catalogMarker)||!store.rows(catalogDirectory,0,catalogDirectory.count,rows,&catalogDirectoryChecksum)){
+    catalogError="Rechnerkatalog passt nicht; alle drei Dateien gemeinsam ersetzen.\n"+store.error();return false;
+  }
+  for(const auto& row:rows){
+    if(row.type!=Value::Tuple||row.items.size()!=6||row.items[0].type!=Value::Text||row.items[1].type!=Value::Text){catalogError="Ungueltiges Rechnerverzeichnis";return false;}
+    for(unsigned i=2;i<6;++i)if(row.items[i].type!=Value::Integer||row.items[i].number<0||row.items[i].number>UINT32_MAX){catalogError="Ungueltige Rechnerposition";return false;}
+  }
+  return true;
+}
+}
+std::vector<NativeCategory> dataCategories(){
+  catalogError.clear();std::vector<Value> rows;std::vector<NativeCategory> result;
+  if(!catalogRows(rows))return result;
+  for(const auto& row:rows)result.push_back({row.items[0].text,row.items[1].text});
+  return result;
+}
+std::vector<Workflow> dataCatalog(const std::string& category){
+  catalogError.clear();std::vector<Value> rows;
+  if(!catalogRows(rows))return {};
+  const auto found=std::find_if(rows.begin(),rows.end(),[&](const Value& row){return row.items[0].text==category;});
+  if(found==rows.end())return {};
+  const auto& entry=found->items;
+  const uint32_t start=entry[2].number,count=entry[3].number,width=entry[4].number,expected=entry[5].number;
+  if(width==0||width>4096||static_cast<uint64_t>(count)*width>131072){catalogError="Ungueltiger Katalogbereich";return {};}
+  Store store(directory);
   std::vector<uint8_t> bytes;
-  if(!store.read(0,entry->start,entry->count*entry->width,bytes)){catalogError=store.error();return {};}
+  if(!store.read(0,start,count*width,bytes)){catalogError=store.error();return {};}
   uint32_t hash=2166136261u;for(uint8_t b:bytes)hash=(hash^b)*16777619u;
-  if(hash!=entry->checksum){catalogError="Rechnerkatalog beschaedigt; vollstaendiges Paket erneut uebertragen.";return {};}
-  std::vector<Workflow> result;result.reserve(entry->count);
-  for(uint32_t i=0;i<entry->count;++i){Value record;const auto start=bytes.begin()+i*entry->width;
-    if(!decodeRecord(std::string(start,start+entry->width),record,catalogError))return {};
+  if(hash!=expected){catalogError="Rechnerkatalog beschaedigt; vollstaendiges Paket erneut uebertragen.";return {};}
+  std::vector<Workflow> result;result.reserve(count);
+  for(uint32_t i=0;i<count;++i){Value record;const auto begin=bytes.begin()+i*width;
+    if(!decodeRecord(std::string(begin,begin+width),record,catalogError))return {};
     Workflow w;if(!decodeWorkflow(record,w)){catalogError="Beschaedigter Rechnerkatalog";return {};}
     result.push_back(std::move(w));}
   lastCategory=category;return result;
@@ -69,7 +107,7 @@ std::vector<Workflow> opticsCatalog(const std::string& category){return category
 std::vector<Workflow> analysisCatalog(const std::string& category){return category.rfind("A_",0)==0?dataCatalog(category):std::vector<Workflow>{};}
 std::vector<Workflow> simulationCatalog(const std::string& category){return category.rfind("S_",0)==0?dataCatalog(category):std::vector<Workflow>{};}
 #else
-void nativeDataDirectory(const std::string&){}
+void nativeDataDirectory(const std::string& value){unitDataDirectory(value);}
 const std::string& nativeCatalogError(){static const std::string empty;return empty;}
 #endif
 }

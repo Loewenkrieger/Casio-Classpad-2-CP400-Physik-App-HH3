@@ -12,7 +12,8 @@
 
 namespace physik {
 namespace {
-constexpr const char* headers[]={"PCKNOW2 0483387abfbf9e15b57a728d\n","PCMEDIA2 7b728949c66e57f9a12819be\n"};
+#include "media_marker.inc"
+constexpr const char* headers[]={"PCKNOW2 0483387abfbf9e15b57a728d\n",mediaMarker};
 constexpr const char* filenames[]={"wissen.txt","bilder.dat"};
 constexpr uint32_t maxRead=131072;
 bool space(char ch) { return ch==' '||ch=='\t'||ch=='\r'||ch=='\n'; }
@@ -186,13 +187,39 @@ bool Store::row(Table table,uint32_t index,Value& result){
   if(!read(table.file,table.start+index*table.width,table.width,bytes))return false;
   return decodeRecord(std::string(bytes.begin(),bytes.end()),result,error_);
 }
-bool Store::rows(Table table,uint32_t start,uint32_t count,std::vector<Value>& result){
+bool Store::marker(int kind,uint32_t offset,const char* expected){
+  std::vector<uint8_t> data;const size_t length=std::strlen(expected);
+  if(!read(kind,offset,length,data))return false;
+  if(std::memcmp(data.data(),expected,length)){error_="Paketkennung passt nicht; alle drei Dateien gemeinsam ersetzen.";return false;}
+  return true;
+}
+bool Store::textRecord(Table directory,uint32_t index,std::string& text,std::string& tag){
+  text.clear();tag.clear();Value value;uint32_t start=0,length=0,expected=0,metadata=0;
+  if(!row(directory,index,value))return false;
+  if(!tuple(value,5)||value.items[0].type!=Value::Text||!integer(value.items[1],start)||
+     !integer(value.items[2],length)||!integer(value.items[3],expected)||!integer(value.items[4],metadata)||length==0||length>65536){
+    error_="Ungueltiges Textverzeichnis";return false;
+  }
+  uint32_t metaHash=2166136261u;
+  for(uint32_t word:{index,start,length,expected})for(int shift=24;shift>=0;shift-=8)metaHash=(metaHash^((word>>shift)&255))*16777619u;
+  for(unsigned char byte:value.items[0].text)metaHash=(metaHash^byte)*16777619u;
+  if(metaHash!=metadata){error_="Textverzeichnis beschaedigt";return false;}
+  std::vector<uint8_t> data;if(!read(directory.file,start,length,data))return false;
+  uint32_t hash=2166136261u;for(uint8_t byte:data)hash=(hash^byte)*16777619u;
+  if(hash!=expected||!std::all_of(data.begin(),data.end(),[](uint8_t byte){return byte>0&&byte<128;})){
+    error_="Textdaten beschaedigt; Paket erneut uebertragen.";return false;
+  }
+  text.assign(data.begin(),data.end());tag=value.items[0].text;return true;
+}
+bool Store::rows(Table table,uint32_t start,uint32_t count,std::vector<Value>& result,const uint32_t* expected){
   result.clear();
   const uint64_t offset=static_cast<uint64_t>(table.start)+static_cast<uint64_t>(start)*table.width;
   const uint64_t length=static_cast<uint64_t>(count)*table.width;
   if(start>table.count||count>table.count-start||table.width==0||table.width>4096||offset>INT_MAX||length>maxRead){error_="Ungueltiger Menuebereich";return false;}
   std::vector<uint8_t> bytes;
   if(!read(table.file,static_cast<uint32_t>(offset),static_cast<uint32_t>(length),bytes))return false;
+  if(expected){uint32_t crc=2166136261u;for(uint8_t byte:bytes)crc=(crc^byte)*16777619u;
+    if(crc!=*expected){error_="Datenverzeichnis beschaedigt";return false;}}
   result.resize(count);
   for(uint32_t i=0;i<count;++i){const auto begin=bytes.begin()+i*table.width;
     if(!decodeRecord(std::string(begin,begin+table.width),result[i],error_)){result.clear();return false;}

@@ -1,0 +1,204 @@
+{
+  "conditions": [
+    ["travel_positive","Fortschreitende harmonische Welle nach +x; phi=omega*t-k*x+phi0",[]],
+    ["same_medium","Alle Wellenangaben gehoeren zum selben homogenen Medium",[]],
+    ["same_observer","Beide Wellenbeitraege gehoeren zum selben Beobachtungspunkt",[]],
+    ["beat_present","Beide Amplituden > 0 und f1 != f2; nahe Frequenzen fuer langsame Schwebung",[]],
+    ["double_min","j ist die Nummer eines Doppelspaltminimums ab 1; q=j-1/2",[]],
+    ["overlap_min","Genau dieses Doppelspalt- und Einfachspaltminimum fallen zusammen; 0<b<d",[]],
+    ["roemer_time","Delta_t ist die kumulierte Laufzeitabweichung zur Weganderung Delta_s",[]],
+    ["fizeau_dark","Erste Fizeau-Verdunkelung; N gleich breite Zaehne und Luecken",["fizeau_light"]],
+    ["fizeau_light","Erstes Fizeau-Wiedererscheinen durch naechste Luecke",["fizeau_dark"]],
+    ["foucault_small","Foucault-Geometrie des Blatts: kleine Winkel, Delta_x=2*L*alpha",[]],
+    ["pulse_mirrors","Zwei Spiegel: Delta_s=2*d; Laufzeitdifferenz referenzkorrigiert",[]],
+    ["phase_branch","Modulationsphase: Periodenzahl m bekannt, positive Laufzeitdifferenz",[]],
+    ["michelson_air","Michelson in Luft: ein Spiegel verschoben, N ganze Hell-zu-Hell-Zyklen",[]],
+    ["newton_air","Newton-Ringe in Reflexion: Luft, nahezu normal, idealer Kontakt, r << R",[]],
+    ["ring_nonzero","Dunkle Ringordnung m ganzzahlig >= 1; kein Zentralpunkt",[]],
+    ["optical_solution","Gleiche Stoffprobe, Wellenlaenge, Temperatur und Einheiten der spezifischen Drehung",[]],
+    ["equal_paths","Schulmodell: N >= 2 gleich gewichtete Pfade am Hauptmaximum n",[]],
+    ["radial_hydrogen","Wasserstoffaehnlich; n>=1, 0<=l<n; innere radiale Knoten",[]],
+    ["fixed_partner_mass","Zwei Verbindungen derselben Elemente bei festgehaltener Masse des Partners",[]]
+  ],
+  "families": [
+    {
+      "id":"travel", "label":"Fortschreitende Welle", "conditions":["harmonic","travel_positive","same_medium"],
+      "q":{"A":["A_s","m"],"T":["T","s"],"f":["f","Hz"],"c":["c_wave","m/s"],"lambda":["lambda","m"],"omega":["omega","rad/s"],"k":["k_wave","rad/m"],"phase0":["phi0 - Anfangsphase der laufenden Welle","rad"],"phase":["phase","rad"],"x":["x","m"],"t":["t","s"],"y":["y - Momentane Wellenauslenkung","m"]},
+      "rules":[
+        ["f","T","native:b9_wave","O_TRAVEL","f=1/T"],
+        ["T","f","native:b9_wave","O_TRAVEL","T=1/f"],
+        ["omega","f","native:b9_wave","O_TRAVEL","omega=2*pi*f"],
+        ["f","omega","native:b9_wave","O_TRAVEL","f=omega/(2*pi)"],
+        ["lambda","c T","native:b9_wave","O_TRAVEL","lambda=c_W*T"],
+        ["c","lambda T","native:b9_wave","O_TRAVEL","c_W=lambda/T"],
+        ["T","lambda c","native:b9_wave","O_TRAVEL","T=lambda/c_W"],
+        ["k","lambda","native:b9_wave","O_TRAVEL","k_W=2*pi/lambda"],
+        ["lambda","k","native:b9_wave","O_TRAVEL","lambda=2*pi/k_W"],
+        ["phase","omega t k x phase0","native:b9_wave","O_TRAVEL","phi=omega*t-k_W*x+phi0"],
+        ["y","A phase","native:b9_wave","O_TRAVEL","y=A*sin(phi)"]
+      ]
+    },
+    {
+      "id":"wavephase", "label":"Gerichtete Phasenunterschiede", "conditions":["harmonic","same_medium","travel_positive"],
+      "q":{"dx":["delta_x","m"],"dt":["Delta_t","s"],"px":["Delta_phi_x - Phase rechts minus links","rad"],"pt":["Delta_phi_t - Phase spaeter minus frueher","rad"]},
+      "rules":[
+        ["px","dx travel.lambda","native:b9_phasors","","Delta_phi_x=-2*pi*Delta_x/lambda"],
+        ["dx","px travel.lambda","native:b9_phasors","","Delta_x=-Delta_phi_x*lambda/(2*pi)"],
+        ["pt","dt travel.T","native:b9_phasors","","Delta_phi_t=2*pi*Delta_t/T"],
+        ["dt","pt travel.T","native:b9_phasors","","Delta_t=Delta_phi_t*T/(2*pi)"]
+      ]
+    },
+    {
+      "id":"interference9", "label":"Zwei Quellen am Beobachtungspunkt", "conditions":["coherent","same_observer","same_medium"],
+      "q":{"A1":["A1 - Lokale Amplitude Quelle 1","m"],"A2":["A2 - Lokale Amplitude Quelle 2","m"],"Ar":["A_res - Resultierende Amplitude","m"],"ds":["Delta_s - Weg2 minus Weg1","m"],"source":["Delta_phi_Q - Quellphasendifferenz 2 minus 1","rad"],"phase":["Delta_phi_P - Phasendifferenz am Punkt","rad"]},
+      "rules":[
+        ["phase","source ds travel.lambda","native:b9_interference","","Delta_phi_P=Delta_phi_Q-2*pi*Delta_s/lambda"],
+        ["Ar","A1 A2 phase","native:b9_interference","","A_res=sqrt(A1^2+A2^2+2*A1*A2*cos(Delta_phi_P))"]
+      ]
+    },
+    {
+      "id":"beat9", "label":"Schwebung zweier Signale", "conditions":["same_observer"],
+      "q":{"f1":["f1 - Frequenz Signal 1","Hz"],"f2":["f2 - Frequenz Signal 2","Hz"],"df":["beat_f","Hz"],"T":["T_S - Schwebungsperiode","s"],"A1":["A1 - Amplitude Signal 1","m"],"A2":["A2 - Amplitude Signal 2","m"],"min":["H_min - Minimale Schwebungshuelle","m"],"max":["H_max - Maximale Schwebungshuelle","m"]},
+      "rules":[
+        ["df","f1 f2","native:b9_beats","O_BEAT","f_S=abs(f1-f2)",["beat_present"]],
+        ["T","df","native:b9_beats","O_BEAT","T_S=1/f_S",["beat_present"]],
+        ["df","T","native:b9_beats","O_BEAT","f_S=1/T_S",["beat_present"]],
+        ["min","A1 A2","native:b9_beats","O_BEAT","H_min=abs(A1-A2)",["beat_present"]],
+        ["max","A1 A2","native:b9_beats","O_BEAT","H_max=A1+A2",["beat_present"]]
+      ]
+    },
+    {
+      "id":"dark9", "label":"Doppelspaltminimum und Huelle", "conditions":["fraunhofer","plane_screen","double_min"],
+      "q":{"lambda":["lambda","m"],"d":["slit_gap","m"],"b":["slit_width","m"],"L":["L_Schirm - Abstand zum ebenen Schirm","m"],"x":["x_Min - Minimum einseitig","m"],"j":["j_Min - Nummer Doppelspaltminimum",""],"n":["n_Min - Nummer Einfachspaltminimum",""],"theta":["theta","rad"],"ratio":["b_d - Verhaeltnis Spaltbreite zu Mittenabstand",""]},
+      "rules":[
+        ["theta","lambda d j","native:b9_double_min","O_DSM_SCREEN","theta=asin((j-1/2)*lambda/d); 0<(j-1/2)*lambda/d<1"],
+        ["x","L theta","native:b9_double_min","O_DSM_SCREEN","x=L*tan(theta); 0<theta<pi/2"],
+        ["theta","x L","native:b9_double_min","O_DSM_D","theta=atan(x/L); x,L>0"],
+        ["d","lambda j theta","native:b9_double_min","O_DSM_D","d=(j-1/2)*lambda/sin(theta)"],
+        ["lambda","d j theta","native:b9_double_min","","lambda=d*sin(theta)/(j-1/2)"],
+        ["L","x theta","native:b9_double_min","","L=x/tan(theta)"],
+        ["ratio","n j","native:b9_double_min","O_DSM_OVERLAP","b/d=n/(j-1/2)",["overlap_min"]],
+        ["b","d ratio","native:b9_double_min","O_DSM_OVERLAP","b=d*(b/d)",["overlap_min"]],
+        ["d","b ratio","native:b9_double_min","O_DSM_OVERLAP","d=b/(b/d)",["overlap_min"]]
+      ]
+    },
+    {
+      "id":"roemer9", "label":"Roemer-Laufzeitmessung", "conditions":["roemer_time"],
+      "q":{"c":["c_mess - Gemessene Lichtgeschwindigkeit","m/s"],"s":["Delta_s - Aenderung der Lichtstrecke","m"],"t":["Delta_t","s"]},
+      "rules":[["c","s t","native:b9_roemer","","c_mess=Delta_s/Delta_t"],["s","c t","native:b9_roemer","","Delta_s=c_mess*Delta_t"],["t","s c","native:b9_roemer","","Delta_t=Delta_s/c_mess"]]
+    },
+    {
+      "id":"fizeau9", "label":"Fizeau-Zahnradmessung", "q":{"c":["c_mess - Fizeau-Messwert","m/s"],"d":["d_Spiegel - Einfache Spiegelentfernung","m"],"N":["tooth_count",""],"f":["rotation_f","Hz"]},
+      "rules":[
+        ["c","d N f","native:b9_fizeau","","c_mess=4*d*N*f_rot",["fizeau_dark"]],
+        ["d","c N f","native:b9_fizeau","","d=c_mess/(4*N*f_rot)",["fizeau_dark"]],
+        ["f","c d N","native:b9_fizeau","","f_rot=c_mess/(4*d*N)",["fizeau_dark"]],
+        ["c","d N f","native:b9_fizeau","","c_mess=2*d*N*f_rot",["fizeau_light"]],
+        ["d","c N f","native:b9_fizeau","","d=c_mess/(2*N*f_rot)",["fizeau_light"]],
+        ["f","c d N","native:b9_fizeau","","f_rot=c_mess/(2*d*N)",["fizeau_light"]]
+      ]
+    },
+    {
+      "id":"foucault9", "label":"Foucault-Messgeometrie", "conditions":["foucault_small"],
+      "q":{"c":["c_mess - Foucault-Messwert","m/s"],"d":["d_Spiegel - Einfache Flugstrecke","m"],"L":["L_Bild - Wirksamer Bildabstand","m"],"omega":["omega","rad/s"],"dx":["delta_x","m"]},
+      "rules":[["c","d L omega dx","native:b9_foucault","","c_mess~4*d*L*omega/Delta_x"],["omega","c dx d L","native:b9_foucault","","omega~c_mess*Delta_x/(4*d*L)"],["dx","d L omega c","native:b9_foucault","","Delta_x~4*d*L*omega/c_mess"]]
+    },
+    {
+      "id":"pulse9", "label":"Zwei Spiegel: Puls-Laufzeitdifferenz", "conditions":["pulse_mirrors"],
+      "q":{"d":["d_Spiegel - Spiegelabstand im Pulsversuch","m"],"dt":["Delta_t","s"],"s":["Delta_s - Puls-Wegdifferenz","m"],"c":["c_mess - Pulsmesswert","m/s"],"scale":["q_t - Zeitmassstab des Oszilloskops","s/m"],"screen":["x_Oszi - Horizontaler Pulsabstand","m"]},
+      "rules":[["s","d","native:b9_pulse","","Delta_s=2*d"],["d","s","native:b9_pulse","","d=Delta_s/2"],["dt","scale screen","native:b9_pulse","","Delta_t=q_t*x_Oszi"],["c","s dt","native:b9_pulse","","c_mess=Delta_s/Delta_t"],["dt","s c","native:b9_pulse","","Delta_t=Delta_s/c_mess"],["d","const.c dt","native:b9_pulse","","d=c*Delta_t/2 (c als Referenzwert)"]]
+    },
+    {
+      "id":"modphase9", "label":"Laufzeit aus Intensitaetsmodulation", "conditions":["phase_branch"],
+      "q":{"f":["f_mod - Intensitaetsmodulationsfrequenz","Hz"],"phi":["Delta_phi_mod - Gemessene Modulationsphase","rad"],"m":["m_Perioden - Ganze zusaetzliche Perioden",""],"t":["Delta_t","s"],"s":["Delta_s - Modulations-Wegdifferenz","m"],"c":["c_mess - Phasenmesswert","m/s"]},
+      "rules":[["t","phi m f","native:b9_phase_method","","Delta_t=(Delta_phi+2*pi*m)/(2*pi*f_mod)"],["c","s t","native:b9_phase_method","","c_mess=Delta_s/Delta_t"],["s","c t","native:b9_phase_method","","Delta_s=c_mess*Delta_t"]]
+    },
+    {
+      "id":"michelson9", "label":"Michelson: Streifenzaehlung", "conditions":["michelson_air","coherent"],
+      "q":{"dx":["Delta_x_Spiegel - Betrag Spiegelverschiebung","m"],"N":["N_Streifen - Ganze Hell-zu-Hell-Zyklen",""],"lambda":["lambda","m"]},
+      "rules":[["dx","N lambda","native:b9_michelson","","abs(Delta_x)=N*lambda/2"],["lambda","dx N","native:b9_michelson","","lambda=2*abs(Delta_x)/N; N>0"],["N","dx lambda","native:b9_michelson","","N=2*abs(Delta_x)/lambda; ganze beobachtete Zyklen"]]
+    },
+    {
+      "id":"newton9", "label":"Dunkle Newton-Ringe", "conditions":["newton_air","ring_nonzero"],
+      "q":{"r":["ring_radius","m"],"R":["curve_radius","m"],"lambda":["lambda","m"],"m":["m_Ring - Dunkle Ringordnung",""],"d":["d_Luft - Luftschichtdicke","m"]},
+      "rules":[["r","m lambda R","native:b9_newton","","r_m=sqrt(m*lambda*R)"],["lambda","r m R","native:b9_newton","","lambda=r_m^2/(m*R)"],["R","r m lambda","native:b9_newton","","R=r_m^2/(m*lambda)"],["d","r R","native:b9_newton","","d~r^2/(2*R)"],["d","m lambda","native:b9_newton","","d=m*lambda/2 (dunkler Ring)"]]
+    },
+    {
+      "id":"optact9", "label":"Drehung einer optisch aktiven Loesung", "conditions":["optical_solution"],
+      "q":{"beta":["beta_Dreh - Polarisationsebenendrehung","rad"],"specific":["alpha_spez - Spezifische Drehung","rad*m^2/kg"],"l":["l","m"],"C":["C_M - Massenkonzentration der Probe","kg/m^3"]},
+      "rules":[["beta","specific l C","native:b9_lcd_activity","","beta=alpha_spez*l*C_M (konsistente SI-Einheiten)"],["C","beta specific l","native:b9_lcd_activity","","C_M=beta/(alpha_spez*l); alpha_spez*l!=0"],["l","beta specific C","native:b9_lcd_activity","","l=beta/(alpha_spez*C_M); alpha_spez*C_M!=0"]]
+    },
+    {
+      "id":"multipath9", "label":"Schulmodell gleich gewichteter Pfade", "conditions":["equal_paths"],
+      "q":{"sigma":["path_sigma","m"],"N":["N_Spalte - Geoeffnete Spalte",""],"n":["n_Max - Hauptmaximumsordnung",""],"lambda":["lambda","m"]},
+      "rules":[["sigma","n lambda N","native:b9_multislit","","sigma_l=abs(n)*lambda*sqrt((N^2-1)/12)"],["lambda","sigma n N","native:b9_multislit","","lambda=sigma_l/(abs(n)*sqrt((N^2-1)/12)); abs(n)>0"]]
+    },
+    {
+      "id":"density9", "label":"Normierter unendlicher 1D-Topf", "conditions":["box"],
+      "q":{"rho":["rho_probability","1/m"],"psi":["psi_n","1/sqrt(m)"]},
+      "rules":[["psi","box.n box.x box.a","native:b9_box_density","","psi=sqrt(2/L)*sin(n*pi*x/L); 0<=x<=L"],["rho","psi","native:b9_box_density","","rho=abs(psi)^2; kein eindeutiges psi aus rho"]]
+    },
+    {
+      "id":"radial9", "label":"Radiale Knoten wasserstoffaehnlich", "conditions":["radial_hydrogen"],
+      "q":{"nodes":["N_rad - Innere radiale Knoten",""],"n":["N_Schale",""],"l":["l_Drehimpuls - Drehimpulsquantenzahl",""]},
+      "rules":[["nodes","n l","native:b9_radial","","N_rad=n-l-1"],["n","nodes l","native:b9_radial","","n=N_rad+l+1"],["l","n nodes","native:b9_radial","","l=n-N_rad-1; 0<=l<n"]]
+    },
+    {
+      "id":"dalton9", "label":"Mehrfache Proportionen", "conditions":["fixed_partner_mass"],
+      "q":{"m1":["m_B1 - Masse B in Verbindung 1","kg"],"m2":["m_B2 - Masse B in Verbindung 2","kg"],"ratio":["mass_ratio",""]},
+      "rules":[["ratio","m2 m1","native:b9_early_atoms","","r_M=m_B2/m_B1; gleiche Masse A"],["m2","ratio m1","native:b9_early_atoms","","m_B2=r_M*m_B1"],["m1","m2 ratio","native:b9_early_atoms","","m_B1=m_B2/r_M; r_M>0"]]
+    }
+  ],
+  "aliases": [
+    ["electron","lambda","U","native:b9_davisson"],
+    ["electron","p","U","native:b9_davisson"],
+    ["box","E","a n m","native:b9_model_energies"],
+    ["bohr","E","Z n","native:b9_model_energies"],
+    ["atom","dE","dU","native:b9_neon"],
+    ["atom","dU","dE","native:b9_neon"],
+    ["photon","E","lambda","native:b9_sodium"],
+    ["photon","lambda","E","native:b9_sodium"],
+    ["atom","photonE","dE","native:b9_sodium"],
+    ["atom","dE","Ei Ef","native:b9_xray_lines"],
+    ["photon","lambda","E","native:b9_xray_lines"]
+  ],
+  "relations": [
+    ["legacy:434",["photo.W","photo.Ug","photon.f"],"Messreihe: Austrittsarbeit aus Achsenabschnitt", "Steigung und Achsenabschnitt desselben Fits auswerten. Fitparameter nicht mit unabhaengigen Tabellenwerten zu einem scheinbar eindeutigen Zwischenschritt vermischen."],
+    ["legacy:436",["photo.fg","photo.W"],"Messreihe: Grenzfrequenz aus dem Fit", "Nullstelle der angepassten Geraden; Unsicherheit und Korrelation der Fitparameter beachten."],
+    ["legacy:474",["photo.W","photo.Ug","photon.f","const.h"],"h aus zwei Frequenz/Gegenspannungs-Punkten", "Eigenstaendiges Messreihenverfahren, keine allgemeine Algebraregel mit einer fehlenden Naturkonstanten. Die beiden Punkte muessen zum selben Material und Versuch gehoeren."],
+    ["legacy:475",["photo.W","photo.K","photon.lambda","const.h"],"h aus zwei Wellenlaengen/Energie-Punkten", "Messdaten zuerst auf Frequenzachse transformieren. Ein freier Fit von h ist vom hinterlegten Referenzwert zu unterscheiden."],
+    ["legacy:194",["dc.W","dc.P","dc.t"],"W=Integral P(t) dt", "Eine Leistungskurve und Integrationsgrenzen sind erforderlich. P*t gilt nur bei konstanter oder korrekt gemittelter Leistung."],
+    ["legacy:335",["const.eps0"],"epsilon0: elektrische Feldkonstante", "Verfuegbare Naturkonstante, kein unbekannter relativer Materialparameter epsilon_r."],
+    ["legacy:371",["const.mu0"],"mu0: magnetische Feldkonstante", "Naturkonstante; alter Schulwert ist eine Naeherung. Nicht mit relativer materialabhaengiger Permeabilitaet verwechseln."],
+    ["legacy:471",["density9.rho","box.x","box.a"],"P(a..b)=Integral_a^b abs(psi)^2 dx", "Normierung und Intervallgrenzen erforderlich. Eine einzelne Normierungsbedingung bestimmt keine unbekannte Funktion."],
+    ["legacy:393",["density9.rho","density9.psi"],"rho=abs(psi)^2", "Die Dichte ist nichtnegativ. Aus rho folgt keine eindeutige komplexe Wellenfunktion oder ihr Vorzeichen."],
+    ["native:meeting",["kin.x","kin.v","kin.a","kin.t"],"Verfahren: Begegnung zweier Bewegungen", "Beide Ortsfunktionen im selben Koordinatensystem vergleichen; Anfangsorte, gemeinsame Zeit und physikalisch erlaubte Wurzeln pruefen. Kein beliebiges Paar von Geschwindigkeiten stillschweigend als ein Objekt behandeln."],
+    ["native:energy",["mechanics.E","mechanics.K","mechanics.V","mechanics.W"],"Verfahren: Energiebilanz mit Arbeit", "Systemgrenze, Nullniveau und Vorzeichen der nichtkonservativen Arbeit festlegen. Reibung oder Anfangsenergie nicht ohne Angabe auf null setzen."],
+    ["native:efield",["field.E","field.U","field.q"],"Verfahren: elektrische Felder ueberlagern", "Feldstaerken sind gerichtete Groessen. Geometrie, Vorzeichen und Vektoraddition beachten; Potentiale werden skalar addiert."],
+    ["native:capacitor",["cap.C","cap.U","cap.W"],"Verfahren: Kondensator verschalten/aendern", "Spannungsquelle angeschlossen oder Ladung isoliert? Ladungserhaltung, Energieaenderung und Schaltung zuerst festlegen."],
+    ["native:magnetic",["coil.B","coil.H","coil.I"],"Verfahren: Magnetfeld und Material", "Geometrie und Materialkennlinie festlegen. Eine unbekannte relative Permeabilitaet ist keine universelle Konstante."],
+    ["native:particles",["particle.m","particle.q","particle.v","particle.B"],"Verfahren: Teilchenbahn im Feld", "Teilchenart, Anfangsgeschwindigkeit und Feldgeometrie muessen passen. Ein Eintrittswinkel oder eine Teilchenmasse wird nicht stillschweigend ergaenzt."],
+    ["native:crossfield",["particle.Ufilter","particle.dfilter","particle.v","particle.B"],"Verfahren: gekreuzte Felder", "Ein Geschwindigkeitsfilter mit geradlinigem Durchgang ist ein besonderer Kraftgleichgewichtsfall, keine allgemeine Teilchenbahn in E und B."],
+    ["native:induction",["ind.U","ind.dPhi","ind.dt"],"Verfahren: Flussaenderung und Induktion", "Orientierung, Spulenwindungen und Art der Flussaenderung bestimmen. Differenzenquotient und momentane Ableitung unterscheiden."],
+    ["native:diagram",["kin.x","kin.v","kin.a","kin.t"],"Verfahren: Steigung und Flaechen im Diagramm", "Achsen, Einheiten und Abschnittsgrenzen pruefen. Eine Kurve oder Messreihe ist nicht durch eine einzelne skalare Angabe ersetzt."],
+    ["native:fit",["kin.t","kin.x","dc.U","dc.I"],"Verfahren: lineare Ausgleichsrechnung", "Passende linearisierte Achsen und gemeinsam gemessene Punkte verwenden. Fitparameter sind experimentelle Ergebnisse samt Unsicherheit."],
+    ["native:planckfit",["photon.f","photo.Ug","photo.W","const.h"],"Verfahren: Planck-Konstante aus Messreihe", "h_fit, Austrittsarbeit und Grenzfrequenz gehoeren zur selben Ausgleichsgeraden. Nicht als frei austauschbare Tabellenwerte verketten."],
+    ["native:simulation",["kin.t","kin.x","kin.v","kin.a"],"Verfahren: numerische Simulation", "Anfangsbedingungen, Modellparameter, Zeitschritt und Integrationsverfahren sind eigenstaendige Eingaben; Stabilitaet und Konvergenz pruefen."],
+    ["native:pdf7_superposition",["density9.psi","density9.rho"],"psi=psi_a+psi_b; rho=abs(psi)^2", "Kohaerente Alternativen, komplexe Phase und Normierung beachten. rho ist im Allgemeinen nicht einfach rho_a+rho_b."],
+    ["native:pdf7_norm",["density9.rho","box.a","box.n"],"Integral_0^L abs(psi_n)^2 dx=1", "Normierungsbedingung fuer den angegebenen Topfzustand; keine allgemeine eindeutige Rekonstruktion einer Wellenfunktion."],
+    ["native:b9_wave",["travel.x","travel.t","travel.y","travel.phase0"],"y=A*sin(omega*t-k*x+phi0)","Aus einem einzelnen y sind x, t oder phi0 wegen der periodischen Sinusfunktion nicht eindeutig bestimmbar."],
+    ["native:b9_interference",["interference9.Ar","interference9.phase"],"Delta_s=m*lambda bzw. (m+1/2)*lambda", "Gleichphasige Quellen; vollstaendige Ausloeschung nur bei gleichen lokalen Amplituden. Umkehrung einer cos- oder Quadratbeziehung braucht Zweigwahl."],
+    ["native:b9_beats",["beat9.f1","beat9.f2"],"f_S=abs(f1-f2)","Eine gegebene Schwebungsfrequenz bestimmt ohne Zweigwahl nicht eindeutig die zweite Frequenz. Bei gleichen Frequenzen oder einer Nullamplitude keine beobachtbare Schwebung."],
+    ["native:b9_double_min",["dark9.b","dark9.d","dark9.lambda","dark9.theta"],"I/I(0)=(sin(beta)/beta)^2*cos(alpha)^2", "beta=pi*b*sin(theta)/lambda, alpha=pi*d*sin(theta)/lambda; Grenzwert bei beta=0 ist 1. Definition des idealen Intensitaetsprofils, kein eindeutiger inverser Spaltsolver."],
+    ["native:b9_holography",["photon.lambda","interference9.phase"],"I=I_obj+I_ref+2*sqrt(I_obj*I_ref)*cos(Delta_phi)","Kohaerente gleich polarisierte Beitraege; Intensitaet allein liefert keine eindeutige absolute Phase."],
+    ["native:b9_lcd_activity",["polar.I","polar.I0","polar.alpha"],"I=I0*cos(alpha)^2", "Malus nach geeigneter Praeparation; die LCD-Zustandsbeschreibung gilt fuer die angegebene Bauart, nicht jede Fluessigkristallanzeige."],
+    ["native:b9_multislit",["multipath9.sigma","multipath9.lambda"],"sigma_(1/lambda)*sigma_l >= 1/(4*pi); sigma_k*sigma_l >= 1/2", "Fourier-Konvention beachten. Die Unterrichts-Peakbreitenabschaetzung ist eine zusaetzliche Modellannahme; Ungleichung nicht als Gleichheit loesen."],
+    ["native:b9_multislit",["multipath9.N","multipath9.n"],"Mehrfachspaltfaktor = [sin(N*alpha)/sin(alpha)]^2", "Ideales Fernfeld; Grenzwert N^2 am Hauptmaximum. Hauptmaximumslage unabhaengig von N; FWHM nicht automatisch Standardabweichung."],
+    ["native:b9_davisson",["electron.U","electron.lambda","electron.p"],"p=sqrt(2*m_e*e*U); lambda=h/p; d*sin(phi)=lambda", "Elektron aus Ruhe, nichtrelativistisch; letzter Schritt nutzt genau den Nickel-Oberflaechenwinkel des Blatts, nicht den Bragg-Glanzwinkel."],
+    ["native:b9_box_density",["density9.rho","box.a","box.n"],"Integral_0^L rho(x) dx=1; P(a..b)=Integral_a^b rho(x) dx", "Normierung und Intervallwahrscheinlichkeit sind Integralbeziehungen. Keine eindeutige unbekannte Funktion aus einer einzelnen Normierung."],
+    ["native:b9_model_energies",["box.E","box.n","bohr.E","bohr.n"],"Topf: E_n=n^2*E1; Wasserstoff: E_n=-13.6 eV/n^2", "Verschiedene Potenziale und Nullpunkte. Topfabstaende wachsen, Wasserstoffabstaende schrumpfen. Bestehende Topf-/Bohr-Rechner verwenden."],
+    ["native:b9_neon",["atom.dU","atom.dE","photon.lambda"],"E_anreg=e*Delta_U; lambda_hyp=h*c/E_anreg", "Delta_U aus gleichartigen Maxima/Minima. Sichtbares Neonlicht stammt von einem Teiluebergang, nicht zwingend der vollen Anregungsenergie."],
+    ["native:b9_sodium",["photon.E","photon.lambda","atom.dE"],"E_ph=Delta_E=h*c/lambda", "Resonanzabsorption braucht passenden besetzten Anfangszustand. Na bei etwa 590 nm: rund 2.10 eV. Bestehende Photon- und Uebergangsrechner."],
+    ["native:b9_xray_lines",["photon.E","photon.lambda","atom.dE","moseley.Z"],"E_ph=E_oben-E_unten=h*c/lambda", "Innere Leerstelle vorausgesetzt: K_alpha L->K, K_beta M->K, L_alpha M->L. Mehr-Elektronen-Energien nicht allgemein aus dem Bohr-Modell ableiten; XRF-Anteile brauchen Kalibrierung."]
+  ]
+}

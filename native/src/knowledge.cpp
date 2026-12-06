@@ -5,7 +5,12 @@
 
 namespace physik {
 namespace {
-struct SupplementEntry {const char* title;const char* group;const char* quantities;const char* media;uint32_t start,length,checksum;};
+struct SupplementEntry {
+#ifndef PHYSIK_HH3
+  const char* title;const char* group;const char* quantities;
+#endif
+  const char* media;uint32_t start,length,checksum;
+};
 #include "knowledge_index.inc"
 std::vector<std::string> split(const std::string& text){
   std::vector<std::string> result;size_t begin=0;
@@ -13,7 +18,8 @@ std::vector<std::string> split(const std::string& text){
   return result;
 }
 }
-size_t supplementCount(){return sizeof(supplementIndex)/sizeof(supplementIndex[0]);}
+size_t supplementCount(){return supplementDirectory.count;}
+#ifndef PHYSIK_HH3
 size_t supplementLinkCount(){size_t count=2*supplementCount();for(const auto& entry:supplementIndex)count+=split(entry.quantities).size();return count;}
 std::vector<NativeCategory> supplementSections(int mode){
   std::vector<NativeCategory> result;
@@ -33,19 +39,15 @@ std::vector<std::pair<std::string,uint32_t>> supplementEntries(const std::string
   }
   return result;
 }
+#endif
 bool supplementLoad(Store& store,uint32_t index,std::string& text,std::vector<std::string>& media,std::string& error){
   text.clear();media.clear();error.clear();
   if(index>=supplementCount()){error="Unbekannter Ergaenzungsartikel";return false;}
-  std::vector<uint8_t> data;
-  if(!store.read(0,supplementOffset,std::strlen(supplementMarker),data)||std::string(data.begin(),data.end())!=supplementMarker){
+  if(!store.marker(0,supplementOffset,supplementMarker)){
     error="Wissenserweiterung passt nicht zur App. Alle drei Paketdateien zusammen austauschen.\n"+store.error();return false;
   }
-  const auto& entry=supplementIndex[index];
-  if(!store.read(0,entry.start,entry.length,data)){error=store.error();return false;}
-  uint32_t hash=2166136261u;for(uint8_t byte:data)hash=(hash^byte)*16777619u;
-  if(hash!=entry.checksum||!std::all_of(data.begin(),data.end(),[](uint8_t b){return b>0&&b<128;})){
-    error="Wissensartikel beschaedigt; vollstaendiges Paket erneut uebertragen.";return false;
-  }
-  text.assign(data.begin(),data.end());media=split(entry.media);return true;
+  std::string tags;
+  if(!store.textRecord(supplementDirectory,index,text,tags)){error=store.error();return false;}
+  media=split(tags);return true;
 }
 }

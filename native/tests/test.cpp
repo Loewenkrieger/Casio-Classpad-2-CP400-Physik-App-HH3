@@ -55,13 +55,21 @@ void quantumArticle(physik::App& app,const std::string& title){
 int main(){
   using namespace physik;
   std::filesystem::create_directories("build/preview");
-  Store store("../");
+  Store store("build/package/");
   std::ifstream recordFixtures("build/reference/records.ref",std::ios::binary);
   uint32_t expectedRows=u32(recordFixtures),rows=0;
   for(Table table:tables){
+    if(table.file==1)break;
     std::vector<Value> batch;require(store.rows(table,0,table.count,batch),store.error());require(batch.size()==table.count,"batch count");
     for(uint32_t i=0;i<table.count;++i){Value value;require(store.row(table,i,value),store.error());
       require(encodeRecord(value)==next(recordFixtures),"record equality");require(encodeRecord(batch[i])==encodeRecord(value),"batch row equality");++rows;}
+  }
+  for(unsigned i=0;i<39;++i){
+    Value old;std::string fixtureError;require(decodeRecord(next(recordFixtures),old,fixtureError),"frozen media record");
+    Media media;require(store.media(old.items[0].text,media),"legacy media metadata survives repack");
+    const auto& f=old.items[1].items;
+    require(media.title==f[0].text&&media.kind==f[1].text&&media.length==f[3].number&&media.width==f[4].number&&
+      media.height==f[5].number&&media.checksum==f[6].number&&media.caption==f[7].text,"all old media metadata except relocated offset unchanged");++rows;
   }
   require(rows==expectedRows,"all table rows");
   std::cout<<"Indexed records: "<<rows<<" match the Python reference\n";
@@ -107,20 +115,24 @@ int main(){
   {std::ofstream output("build/bad/bilder.dat",std::ios::binary);output<<"bad header";}
   Store broken("build/bad/");require(!broken.media("rings",bad),"bad image file");require(broken.chapter(120,text),"theory survives media failure");
   require(store.media("electron_tube",bad),"checksum test metadata");
-  auto corrupted=readFile("../bilder.dat");corrupted[bad.start+1]^=1;
+  auto corrupted=readFile("build/package/bilder.dat");corrupted[bad.start+1]^=1;
   {std::ofstream output("build/bad/bilder.dat",std::ios::binary);output.write(corrupted.data(),corrupted.size());}
   require(broken.media("electron_tube",bad),"corrupt pixel metadata readable");
   require(!broken.imageData(bad,data)&&data.empty(),"corrupt image checksum rejected");
   App browse("build/package/");int entryCount=0,calcCount=0;
+  auto visitEntries=[&](){
+    require(browse.page==App::Entries,"formula/article list");const auto leaves=browse.labels().size();
+    for(size_t entry=0;entry<leaves;++entry){choose(browse,entry);require(browse.page==App::Article,"all article links");++entryCount;browse.key(Back);}
+    browse.key(Back);
+  };
   for(int mode=0;mode<3;++mode){
     choose(browse,mode);require(browse.page==App::Theory,"search root");
-    const auto branches=browse.labels().size();require(mode==App::AlphabetSearch||branches==15,"teacher topic roots unchanged");
+    const auto branches=browse.labels().size();require(mode==App::AlphabetSearch||branches==15,"all public topic lists");
     for(size_t topic=0;topic<branches;++topic){
+      if(mode==App::AlphabetSearch){choose(browse,topic);visitEntries();continue;}
       choose(browse,topic);require(browse.page==App::Theory,"topic subgroups");const auto count=browse.labels().size();
       for(size_t group=0;group<count;++group){
-        choose(browse,group);require(browse.page==App::Entries,"group entries");const auto leaves=browse.labels().size();
-        for(size_t entry=0;entry<leaves;++entry){choose(browse,entry);require(browse.page==App::Article,"all article links");++entryCount;browse.key(Back);}
-        browse.key(Back);
+        choose(browse,group);visitEntries();
       }
       browse.key(Back);
     }
@@ -155,7 +167,7 @@ int main(){
   app.key(Back);tap(app,115,386);tap(app,193,444);require(app.messageText().find("T = 0.5 s")!=std::string::npos,"touch number and OK");
   home(app);choose(app,App::CalculatorMenu);choose(app,8);choose(app,1);type(app,"500");app.draw(canvas);snapshot("photon_form",frame);app.key(Enter);
   require(app.page==App::Message&&app.messageText().find("2.47968 eV")!=std::string::npos,"500 nm UI result");app.draw(canvas);snapshot("photon_result",frame);
-  app.key(Back);tap(app,270,444);app.key(Enter);require(app.messageText().find("2479.68 eV")!=std::string::npos,"unit change to pm");
+  app.key(Back);tap(app,270,444);choose(app,"pm");app.key(Enter);require(app.messageText().find("2479.68 eV")!=std::string::npos,"unit change to pm");
   home(app);choose(app,App::CalculatorMenu);choose(app,2);choose(app,0);type(app,"1");app.key(Enter);require(app.field==1,"advance to next input");
   app.key(Left);require(app.field==0,"return from empty next field");
   for(int workflow=0;workflow<4;++workflow){
@@ -180,12 +192,12 @@ int main(){
   home(app);choose(app,App::CalculatorMenu);choose(app,"Kinematik: beschleunigt");choose(app,1);number(app,0);number(app,1);number(app,-1);number(app,.49999999999999645);
   require(app.page==App::Message&&app.messageText().find("t_1 = 0.9999999157 s")!=std::string::npos&&app.messageText().find("t_2 = 1.000000084 s")!=std::string::npos,"close roots use distinct displayed precision");
   app.draw(canvas);snapshot("kinematics_close_roots",frame);
-  home(app);choose(app,App::CalculatorMenu);choose(app,"Kinematik: beschleunigt");choose(app,6);type(app,"54");tap(app,270,444);app.key(Enter);
-  type(app,"72");app.key('U');app.key(Enter);number(app,25);
+  home(app);choose(app,App::CalculatorMenu);choose(app,"Kinematik: beschleunigt");choose(app,6);type(app,"54");tap(app,270,444);choose(app,"km/h");app.key(Enter);
+  type(app,"72");app.key('U');choose(app,"km/h");app.key(Enter);number(app,25);
   require(app.page==App::Message&&app.messageText().find("a = 3.5 m/s^2")!=std::string::npos,"Gelbphase km/h input");
   app.draw(canvas);snapshot("kinematics_gelbphase",frame);
-  home(app);choose(app,App::CalculatorMenu);choose(app,"Kinematik: beschleunigt");choose(app,0);type(app,"1");app.key('U');app.key(Enter);
-  number(app,2);number(app,0);type(app,"1");app.key('U');app.key('U');app.key(Enter);
+  home(app);choose(app,App::CalculatorMenu);choose(app,"Kinematik: beschleunigt");choose(app,0);type(app,"1");app.key('U');choose(app,"km");app.key(Enter);
+  number(app,2);number(app,0);type(app,"1");app.key('U');choose(app,"h");app.key(Enter);
   require(app.messageText().find("x = 8200 m")!=std::string::npos,"km length and hour duration converted to SI");
   home(app);choose(app,App::CalculatorMenu);choose(app,"Kinematik: beschleunigt");choose(app,0);number(app,100);number(app,-10);number(app,2);number(app,8);
   require(app.messageText().find("Delta_x = -16 m")!=std::string::npos&&app.messageText().find("Weg = 34 m")!=std::string::npos,"reversal path differs from signed displacement");

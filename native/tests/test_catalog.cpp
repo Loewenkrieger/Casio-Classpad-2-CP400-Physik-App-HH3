@@ -34,13 +34,13 @@ int main(){
       Workflow one;require(dataWorkflow(loaded[i].calculation.id,one)&&encode(one)==records[i],"single workflow lookup");++count;
     }
   }
-  require(count==254&&expected.size()==32,"all exported workflows");
+  require(count==275&&expected.size()==35,"270 previous workflows plus five curriculum workflows");
   require(dataCatalog("missing").empty(),"unknown category");
   Workflow absent;require(!dataWorkflow("missing",absent),"unknown workflow");
   std::ifstream file("build/package/wissen.txt",std::ios::binary);require(file.good(),"knowledge file");const std::string bytes{std::istreambuf_iterator<char>(file),{}};
-  const auto start=bytes.find("PCCATALOG3 ");require(start!=std::string::npos,"catalog marker present");
-  std::filesystem::create_directories("build/catalog_bad");auto bad=bytes;bad[start+12]^=1;write(bad);nativeDataDirectory("build/catalog_bad/");
+  const auto start=bytes.find("PCCATALOG9 ");require(start!=std::string::npos,"catalog marker present");
   const auto first=nativeCategories().front().id;
+  std::filesystem::create_directories("build/catalog_bad");auto bad=bytes;bad[start+12]^=1;write(bad);nativeDataDirectory("build/catalog_bad/");
   require(dataCatalog(first).empty()&&nativeCatalogError().find("drei")!=std::string::npos,"mismatched package explained");
   Store oldPart("build/catalog_bad/");std::string article;require(oldPart.chapter(0,article),"base knowledge survives catalog mismatch");
   bad=bytes;const auto textAt=bad.find(expected[first][0],start);require(textAt!=std::string::npos,"record position");bad[textAt+10]^=1;write(bad);

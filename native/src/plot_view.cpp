@@ -8,7 +8,7 @@
 namespace physik {
 namespace {
 constexpr int left=60,right=305,top=96,bottom=366;
-constexpr uint16_t ink=0x1144,grid=0xce79,curve=0x2490,red=0xc100;
+constexpr uint16_t ink=0x0000,grid=0xce79,curve=0x2104,red=0x632c;
 double fraction(double x,double a,double b){
   if(x<=a)return 0;
   if(x>=b)return 1;

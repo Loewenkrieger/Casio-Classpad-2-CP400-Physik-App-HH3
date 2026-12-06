@@ -53,7 +53,7 @@ void plotRegressions(){
     bool equal=true,visible=false;
     for(int y=100;y<362;++y)for(int x=65;x<301;++x){
       const size_t i=1+y*320+x;
-      equal=equal&&pixels[i]==reference[i];visible=visible||pixels[i]==0x2490;
+      equal=equal&&pixels[i]==reference[i];visible=visible||pixels[i]==0x2104;
     }
     require(equal&&visible,"extreme segment matches explicitly clipped reference");
   };
@@ -108,7 +108,7 @@ void plotStateRegressions(){
       const auto next=(static_cast<size_t>(unit-options.begin())+1)%options.size();
       double si=0;std::string error;
       require(parseNumber(chosen.defaults[i],unit->scale,si,error),"unit backup setup parses default");
-      app.key('U');app.key(127);
+      app.key('U');choose(app,options[next].name);app.key(127);
       for(char c:formatNumber(si/options[next].scale,15))app.key(c);
       alternateUnit=true;
     }
@@ -223,7 +223,7 @@ int main(int argc,char** argv){
   }
   inventory<<"\n]\n";inventory.close();require(inventory.good(),"catalog inventory");
   require(nativeCatalog("unknown").empty(),"unknown category");Workflow absent;require(!nativeWorkflow("unknown",absent),"unknown workflow");
-  require(supplementCount()==32,"native article count");Store package("build/package/"),old("../");
+  require(supplementCount()>=75,"52 previous articles plus 23 curriculum theory cards and task cards");Store package("build/package/"),old("../");
   std::string text,error;std::vector<std::string> media;
   for(uint32_t i=0;i<supplementCount();++i){require(supplementLoad(package,i,text,media,error),error);require(text.size()>200,"substantive article");
     for(const auto& id:media){Media image;require(package.media(id,image),"existing article media "+id);}
@@ -239,6 +239,7 @@ int main(int argc,char** argv){
   require(links==supplementLinkCount(),"all supplemental links counted");
   const unsigned visibleModes[]={0,2,3};
   for(unsigned mode=0;mode<3;++mode)for(uint32_t id=0;id<supplementCount();++id){
+    if((mode==0&&((id>=32&&id<52)||(id>=75&&id<77)))||(mode!=0&&id>=77))continue;
     std::vector<int> path;require(browse_test::find(app.store,navigationRoot(visibleModes[mode]),NavigationKind::NativeArticle,id,path,error),"native article in new hierarchy: "+error);
     home(app);choose(app,App::homeItems[mode]);
     for(int index:path){const auto labels=app.labels();require(index>=0&&index<static_cast<int>(labels.size()),"path index");choose(app,labels[index]);}

@@ -177,6 +177,9 @@ void add(NativeResult& r,const char* name,double value,const char* unit="") {
 bool bad(std::string& e,const char* message="Keine eindeutige physikalische Loesung fuer diese Eingaben.") {
   e=message; return false;
 }
+#ifdef PHYSIK_DATA_CATALOG
+bool bad(std::string& e,const std::string& message){e=message;return false;}
+#endif
 double area(double diameter) { return pi*diameter*diameter/4; }
 double norm(double x,double y,double z) { return std::hypot(std::hypot(x,y),z); }
 double sine(double a) { return a==0 || a==pi ? 0 : std::sin(a); }
@@ -188,8 +191,8 @@ void vectorResult(NativeResult& r,const char* x,const char* y,const char* z,cons
 bool classical(double speed,NativeResult& r,std::string& e) {
   if (!std::isfinite(speed) || speed<0 || speed>=light)
     return bad(e,"Klassisches Modell unzulaessig: Geschwindigkeit muss kleiner als c sein.");
-  r.note+=" Klassisches Modell ohne Relativitaet.";
-  if (speed>=0.1*light) r.note+=" Warnung: v >= 0.1c, relativistische Korrektur erforderlich.";
+  r.note+=PHYSIK_NOTE(70, " Klassisches Modell ohne Relativitaet.");
+  if (speed>=0.1*light) r.note+=PHYSIK_NOTE(20, " Warnung: v >= 0.1c, relativistische Korrektur erforderlich.");
   return true;
 }
 void cap(NativeResult& r,double c,double u) {
@@ -230,7 +233,7 @@ void coil(NativeResult& r,double n,double length,double a,double mur,double curr
 }
 bool orbitResult(NativeResult& r,double speed,double qm,double b,std::string& e) {
   if (!classical(speed,r,e)) return false;
-  r.note+=" Homogenes B, v senkrecht zu B; q/m als Betrag. Uacc als positiver Energiegewinn pro |q| aus Ruhe.";
+  r.note+=PHYSIK_NOTE(21, " Homogenes B, v senkrecht zu B; q/m als Betrag. Uacc als positiver Energiegewinn pro |q| aus Ruhe.");
   add(r,"v",speed,"m/s"); add(r,"q/m",qm,"C/kg"); add(r,"r",speed/(qm*b),"m");
   add(r,"T",2*pi/(qm*b),"s"); add(r,"f",qm*b/(2*pi),"Hz"); return true;
 }
@@ -271,10 +274,10 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
     }
     vectorResult(r,"Ex","Ey","Ez","E",ex,ey,ez,"V/m"); add(r,"Potential",potential,"V");
     vectorResult(r,"Fx","Fy","Fz","F",v[5]*ex,v[5]*ey,v[5]*ez,"N");
-    r.note="Homogenes lineares Dielektrikum, Punktladungen. z=0 fuer 2D; qTest=0 fuer reine Feldauswertung."; break;
+    r.note=PHYSIK_NOTE(22, "Homogenes lineares Dielektrikum, Punktladungen. z=0 fuer 2D; qTest=0 fuer reine Feldauswertung."); break;
   }
   case capState: cap(r,a,b); break;
-  case capGeometry: cap(r,eps0*c*a/b,f); add(r,"E",f/b,"V/m"); r.note="Ideale parallele Platten, vollstaendiges lineares Dielektrikum; ohne Randfelder."; break;
+  case capGeometry: cap(r,eps0*c*a/b,f); add(r,"E",f/b,"V/m"); r.note=PHYSIK_NOTE(23, "Ideale parallele Platten, vollstaendiges lineares Dielektrikum; ohne Randfelder."); break;
   case capArea: add(r,"A",a*b/(eps0*c),"m^2"); break;
   case capDistance: add(r,"d",eps0*c*b/a,"m"); break;
   case capEr: add(r,"er",a*c/(eps0*b)); break;
@@ -294,15 +297,15 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
       const double u=op==capSeries?q/v[i]:b;
       r.values.push_back({"U"+suffix,u,"V"}); r.values.push_back({"Q"+suffix,v[i]*u,"C"});
     }
-    r.note="Ideale Kondensatoren, anfangs ungeladen; in Reihe neutrale Zwischenknoten."; break;
+    r.note=PHYSIK_NOTE(24, "Ideale Kondensatoren, anfangs ungeladen; in Reihe neutrale Zwischenknoten."); break;
   }
   case capEnergy: add(r,"U Betrag",std::sqrt(2*b/a),"V"); break;
-  case rcConstants: constants(r,a*b); r.note="Halbwertszeiten der Spannungsabweichung und ihrer Energie gegen den Endzustand."; break;
+  case rcConstants: constants(r,a*b); r.note=PHYSIK_NOTE(25, "Halbwertszeiten der Spannungsabweichung und ihrer Energie gegen den Endzustand."); break;
   case rcState: {
     const double tau=a*b,t=v[4],decay=std::exp(-t/tau),u=relaxation(c,f,t/tau);
     constants(r,tau); cap(r,a,u); add(r,"I",(f-c)*decay/b,"A");
     add(r,"lostEnergy",0.5*a*(c-f)*(c-f)*(-std::expm1(-2*t/tau)),"J");
-    r.note="Ideales RC; I positiv von Quelle zum C. lostEnergy: Waerme im R seit t=0. Halbwerte beziehen sich auf U-Us und C(U-Us)^2/2, nicht auf gesamte Energie bei Us != 0.";
+    r.note=PHYSIK_NOTE(26, "Ideales RC; I positiv von Quelle zum C. lostEnergy: Waerme im R seit t=0. Halbwerte beziehen sich auf U-Us und C(U-Us)^2/2, nicht auf gesamte Energie bei Us != 0.");
     circuitPlot(r,c,f,tau,t,false); break;
   }
   case rcTimeU: return targetTime(c,f,v[4],a*b,r,e);
@@ -314,7 +317,7 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
   }
   case rcTimeWPos: case rcTimeWNeg: {
     const double u=std::sqrt(2*v[4]/a)*(op==rcTimeWNeg?-1:1);
-    r.note="Allgemeines RC mit Quelle: Energie kann zweimal erreicht werden. Diese Maske waehlt das angegebene Vorzeichen der Zielspannung.";
+    r.note=PHYSIK_NOTE(27, "Allgemeines RC mit Quelle: Energie kann zweimal erreicht werden. Diese Maske waehlt das angegebene Vorzeichen der Zielspannung.");
     return targetTime(c,f,u,a*b,r,e);
   }
   case rcTimeLoss: {
@@ -325,7 +328,7 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
   }
   case rcTimeEnergy: {
     const double w0=0.5*a*c*c; if (!(f<=w0)) return bad(e,"Zielenergie ist groesser als die Anfangsenergie.");
-    add(r,"t",-a*b*std::log(f/w0)/2,"s"); r.note="Reine Entladung ohne Quelle; beide Spannungsvorzeichen moeglich."; break;
+    add(r,"t",-a*b*std::log(f/w0)/2,"s"); r.note=PHYSIK_NOTE(28, "Reine Entladung ohne Quelle; beide Spannungsvorzeichen moeglich."); break;
   }
   case wireF: case chargeF: {
     if (op==chargeF && !classical(b,r,e)) return false;
@@ -339,7 +342,7 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
     const char* unit=op==wireB||op==chargeB?"T":op==wireI?"A":op==wireLength?"m":op==chargeQ?"C":"m/s";
     if ((op==chargeV && !classical(value,r,e)) || (op==chargeB && !classical(c,r,e)) ||
         (op==chargeQ && !classical(b,r,e))) return false;
-    add(r,name,value,unit); r.note+=" Ergebnis ist ein Betrag; Richtung separat ueber Vektorrechner."; break;
+    add(r,name,value,unit); r.note+=PHYSIK_NOTE(29, " Ergebnis ist ein Betrag; Richtung separat ueber Vektorrechner."); break;
   }
   case wireAngle: case chargeAngle: {
     if (op==chargeAngle && !classical(c,r,e)) return false;
@@ -349,7 +352,7 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
   case wireVector: case chargeVector: {
     if (op==chargeVector && !classical(norm(b,c,f),r,e)) return false;
     vectorResult(r,"Fx","Fy","Fz","F",a*(c*v[6]-f*v[5]),a*(f*v[4]-b*v[6]),a*(b*v[5]-c*v[4]),"N");
-    r.note+=" Rechtshaendiges xyz-System; negative q bzw. I kehren die Richtung um. l zeigt entlang der positiven Stromrichtung."; break;
+    r.note+=PHYSIK_NOTE(30, " Rechtshaendiges xyz-System; negative q bzw. I kehren die Richtung um. l zeigt entlang der positiven Stromrichtung."); break;
   }
   case solenoidB: add(r,"H",b*c/f,"A/m"); add(r,"B",mu0*a*b*c/f,"T"); break;
   case solenoidI: add(r,"I",a*f/(mu0*b*c),"A"); break;
@@ -362,7 +365,7 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
     if (!(x>0)) return bad(e);
     add(r,"l",x,"m"); break;
   }
-  case longwireB: add(r,"B",mu0*a*b/(2*pi*c),"T"); r.note="Unendlich langer gerader Leiter; B vorzeichenbehaftet nach rechter Hand um +Leiterachse."; break;
+  case longwireB: add(r,"B",mu0*a*b/(2*pi*c),"T"); r.note=PHYSIK_NOTE(31, "Unendlich langer gerader Leiter; B vorzeichenbehaftet nach rechter Hand um +Leiterachse."); break;
   case longwireI: add(r,"I",2*pi*c*a/(mu0*b),"A"); break;
   case longwireR: {
     const double x=mu0*b*c/(2*pi*a); if (!(x>0)) return bad(e); add(r,"r",x,"m"); break;
@@ -372,7 +375,7 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
     add(r,"F/l",per,"N/m"); add(r,"F radial",per*f,"N");
     r.note=per<0?"Gleichgerichtete Stroeme: Anziehung.":per>0?"Gegenlaeufige Stroeme: Abstossung.":"Keine Kraft."; break;
   }
-  case parallelI: add(r,"I1",-2*pi*c*a/(mu0*v[4]*b*f),"A"); r.note="Negatives radiales F bedeutet Anziehung und gleichgerichtete Stroeme."; break;
+  case parallelI: add(r,"I1",-2*pi*c*a/(mu0*v[4]*b*f),"A"); r.note=PHYSIK_NOTE(32, "Negatives radiales F bedeutet Anziehung und gleichgerichtete Stroeme."); break;
   case wireR: add(r,"A Draht",area(c),"m^2"); add(r,"R",a*b/area(c),"Ohm"); break;
   case wireLengthR: add(r,"Drahtlaenge",a*area(c)/b,"m"); break;
   case coilWire: case winding: {
@@ -387,12 +390,12 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
     const double resistance=rho*wireLengthValue/area(wireDiameter),current=u/resistance;
     add(r,"Drahtlaenge",wireLengthValue,"m"); add(r,"R",resistance,"Ohm");
     coil(r,n,length,coreArea,mur,current);
-    r.note="Lange Zylinderspule, konstantes mur (keine Saettigung/Hysterese), ohmscher Draht mit editierbarem rho; keine Zuleitung/Erwaermung. N gegeben: D ist mittlerer Windungsdurchmesser; dicht: volle Windungen, Lagenradien beruecksichtigt."; break;
+    r.note=PHYSIK_NOTE(33, "Lange Zylinderspule, konstantes mur (keine Saettigung/Hysterese), ohmscher Draht mit editierbarem rho; keine Zuleitung/Erwaermung. N gegeben: D ist mittlerer Windungsdurchmesser; dicht: volle Windungen, Lagenradien beruecksichtigt."); break;
   }
   case windingH: {
     if (b!=std::floor(b) || b>40) return bad(e,"Lagenzahl muss ganzzahlig zwischen 1 und 40 liegen.");
     add(r,"H",b*c/a,"A/m"); add(r,"B",mu0*f*b*c/a,"T");
-    r.note="Dichte lange Wicklung ohne Randfelder: kontinuierliche Windungsdichte Lagen/d, konstantes mur ohne Saettigung."; break;
+    r.note=PHYSIK_NOTE(34, "Dichte lange Wicklung ohne Randfelder: kontinuierliche Windungsdichte Lagen/d, konstantes mur ohne Saettigung."); break;
   }
   case ring: case ringWinding: case ringWindingI: case ringWindingArea: case ringCurrent: {
     double n=a,ri=b,ro=c,current=f,mur=v[4];
@@ -409,7 +412,7 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
       add(r,"Uind mittel",mu0*mur*n*n*cross/path*current/v[6],"V");
     }
     add(r,"A Kern",cross,"m^2"); add(r,"lm",path,"m"); coil(r,n,path,cross,mur,current);
-    r.note="Ring mit kreisfoermigem Querschnitt; mittlerer magnetischer Weg pi(ri+ro), konstantes mur ohne Saettigung/Hysterese. Dichte Wicklung: ganze Windungen am Innenumfang, Drahtdicke im Drahtweg; rho editierbar, ohne Zuleitung/Erwaermung. Uind beim linearen Ausschalten auf null, kein offener RL-Schalter simuliert."; break;
+    r.note=PHYSIK_NOTE(35, "Ring mit kreisfoermigem Querschnitt; mittlerer magnetischer Weg pi(ri+ro), konstantes mur ohne Saettigung/Hysterese. Dichte Wicklung: ganze Windungen am Innenumfang, Drahtdicke im Drahtweg; rho editierbar, ohne Zuleitung/Erwaermung. Uind beim linearen Ausschalten auf null, kein offener RL-Schalter simuliert."); break;
   }
   case coilNL: add(r,"N",std::sqrt(a*f/(mu0*c*b))); break;
   case coilNH: {
@@ -464,15 +467,15 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
     add(r,"ay",acceleration,"m/s^2"); add(r,"Fy",a*f/gap,"N");
     Plot p{"Teilchenbahn","x","m","y","m",{},{},true};
     for (unsigned i=0;i<=32;++i) { const double dt=t*(static_cast<double>(i)/32); p.points.push_back({vx*dt,0.5*acceleration*dt*dt}); }
-    if (hit) r.note+=" Plattentreffer vor Austritt: kein Schirmwert berechnet.";
+    if (hit) r.note+=PHYSIK_NOTE(36, " Plattentreffer vor Austritt: kein Schirmwert berechnet.");
     else { add(r,"y Schirm",y+vy*screen/vx,"m"); add(r,"t Schirm",through+screen/vx,"s"); p.points.push_back({length+screen,y+vy*screen/vx}); }
-    r.plots.push_back(std::move(p)); r.note+=" Homogenes Querfeld, Start mittig mit vy0=0, danach feldfreier Drift; E zeigt bei U>0 nach +y."; break;
+    r.plots.push_back(std::move(p)); r.note+=PHYSIK_NOTE(37, " Homogenes Querfeld, Start mittig mit vy0=0, danach feldfreier Drift; E zeigt bei U>0 nach +y."); break;
   }
   case wienV: case wienE: case wienB: {
     const double speed=op==wienV?a/b:op==wienE?a:b;
     if (!classical(speed,r,e)) return false;
     add(r,op==wienV?"v":op==wienE?"E":"B",op==wienE?a*b:a/b,op==wienV?"m/s":op==wienE?"V/m":"T");
-    r.note+=" Gekreuzte Felder, Kraefte entgegengesetzt; v senkrecht zu E und B."; break;
+    r.note+=PHYSIK_NOTE(38, " Gekreuzte Felder, Kraefte entgegengesetzt; v senkrecht zu E und B."); break;
   }
   case massspec: case massspecR: {
     const double speed=op==massspec?a/(b*c):c/(f*v[4]);
@@ -480,7 +483,7 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
     const double mass=op==massspec?q*magnetic*v[4]/speed:a,radius=mass*speed/(q*magnetic);
     if (!orbitResult(r,speed,q/mass,magnetic,e)) return false;
     add(r,"m",mass,"kg"); add(r,"Abstand Halbkreis",2*radius,"m");
-    r.note+=" Idealer Wien-Filter, getrenntes homogenes Analysatorfeld, Detektor nach Halbkreis."; break;
+    r.note+=PHYSIK_NOTE(39, " Idealer Wien-Filter, getrenntes homogenes Analysatorfeld, Detektor nach Halbkreis."); break;
   }
   case cyclotron: case cyclotronTurns: {
     const double q=std::abs(a),turns=op==cyclotron?v[4]:q*c*c*v[4]*v[4]/(4*b*f);
@@ -490,7 +493,7 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
     add(r,"Umlaeufe",turns); add(r,"Spaltpassagen",op==cyclotron?2*turns:std::ceil(2*turns));
     add(r,"W pro Umlauf",2*q*f,"J"); add(r,"W",0.5*b*speed*speed,"J");
     add(r,"Beschleunigungszeit",turns*2*pi*b/(q*c),"s");
-    r.note+=" Start aus Ruhe; zwei Beschleunigungen mit |q| Uspalt pro voller Runde. Zielradius: Umlaeufe kontinuierlich idealisiert, Spaltpassagen aufgerundet; keine relativistische Synchronisation."; break;
+    r.note+=PHYSIK_NOTE(40, " Start aus Ruhe; zwei Beschleunigungen mit |q| Uspalt pro voller Runde. Zielradius: Umlaeufe kontinuierlich idealisiert, Spaltpassagen aufgerundet; keine relativistische Synchronisation."); break;
   }
   case millikanR: case millikanM: {
     if (!(b>c)) return bad(e,"Tropfendichte muss groesser als Luftdichte sein.");
@@ -498,9 +501,9 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
     add(r,"m",mass,"kg"); add(r,"r",op==millikanR?a:std::cbrt(3*volume/(4*pi)),"m");
     add(r,"FG effektiv",effective*v[5],"N"); add(r,"q",effective*v[5]*f/v[4],"C");
     add(r,"q/e",effective*v[5]*f/(v[4]*charge));
-    r.note="Schwebender kugelfoermiger Tropfen im homogenen Feld; U/d nach oben orientiert, q vorzeichenbehaftet. Auftrieb optional, keine Stokes-Messreihenauswertung."; break;
+    r.note=PHYSIK_NOTE(41, "Schwebender kugelfoermiger Tropfen im homogenen Feld; U/d nach oben orientiert, q vorzeichenbehaftet. Auftrieb optional, keine Stokes-Messreihenauswertung."); break;
   }
-  case flux: add(r,"Phi",a*b*cosine(c),"Wb"); r.note="Winkel zur Flaechennormalen, nicht zur Flaeche; positiver Umlaufsinn nach rechter Hand zur Normalen."; break;
+  case flux: add(r,"Phi",a*b*cosine(c),"Wb"); r.note=PHYSIK_NOTE(42, "Winkel zur Flaechennormalen, nicht zur Flaeche; positiver Umlaufsinn nach rechter Hand zur Normalen."); break;
   case fluxB: case fluxA: {
     const double divisor=b*cosine(c); if (divisor==0) return bad(e,"Bei 90 Grad ist die Umkehrung nicht eindeutig.");
     const double x=a/divisor; if (op==fluxA && !(x>0)) return bad(e);
@@ -510,11 +513,11 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
     const double p0=op==induction?b:b*c*cosine(f),p1=op==induction?c:v[4]*v[5]*cosine(v[6]);
     const double dt=op==induction?f:v[7];
     add(r,"deltaPhi",p1-p0,"Wb"); add(r,"Uind mittel",-a*(p1-p0)/dt,"V");
-    r.note="Phi pro Windung; gleiche orientierte Normale fuer beide Zustaende. Mittlere Spannung nach Faraday/Lenz, kein Momentanwert."; break;
+    r.note=PHYSIK_NOTE(43, "Phi pro Windung; gleiche orientierte Normale fuer beide Zustaende. Mittlere Spannung nach Faraday/Lenz, kein Momentanwert."); break;
   }
   case moving:
     if(norm(a,b,c)>=light)return bad(e,"Leitergeschwindigkeit muss kleiner als c sein.");
-    add(r,"U",(b*v[5]-c*v[4])*v[6]+(c*f-a*v[5])*v[7]+(a*v[4]-b*f)*v[8],"V"); r.note="Homogenes B und konstante v entlang des geraden Leiters; orientierte EMK in Richtung des l-Vektors, rechtshaendiges xyz."; break;
+    add(r,"U",(b*v[5]-c*v[4])*v[6]+(c*f-a*v[5])*v[7]+(a*v[4]-b*f)*v[8],"V"); r.note=PHYSIK_NOTE(44, "Homogenes B und konstante v entlang des geraden Leiters; orientierte EMK in Richtung des l-Vektors, rechtshaendiges xyz."); break;
   case self: add(r,"Uind mittel",-a*(c-b)/f,"V"); break;
   case selfL: {
     if (c==b) return bad(e,"Ohne Stromaenderung keine eindeutige Induktivitaet.");
@@ -530,7 +533,7 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
     add(r,"UR",resistance*current,"V"); add(r,"UL",ul,"V"); add(r,"Uind",-ul,"V"); add(r,"W",0.5*a*current*current,"J");
     if (op!=rlOn) add(r,"lostEnergy",0.5*a*initial*initial*(-std::expm1(-2*t/tau)),"J");
     circuitPlot(r,initial,source,tau,t,true);
-    r.note="Ideale lineare Induktivitaet. R umfasst gesamten aktiven Kreis. Ausschalten nur im geschlossenen Entladekreis (eigener Raus), kein offener Schalter. UL=L dI/dt (passiv), Uind=-UL."; break;
+    r.note=PHYSIK_NOTE(45, "Ideale lineare Induktivitaet. R umfasst gesamten aktiven Kreis. Ausschalten nur im geschlossenen Entladekreis (eigener Raus), kein offener Schalter. UL=L dI/dt (passiv), Uind=-UL."); break;
   }
   case rlTimeOn: return targetTime(f,c/b,v[4],a/b,r,e);
   case rlTimeOff: return targetTime(c,0,f,a/b,r,e);
@@ -543,7 +546,7 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
     const double p2=u2*i2,p1=p2/eta;
     add(r,"U2",u2,"V"); add(r,"N2",n2); add(r,"I2",i2,"A"); add(r,"I1",p1/a,"A");
     add(r,"P2",p2,"W"); add(r,"P1",p1,"W"); add(r,"Verlustleistung",p1-p2,"W"); add(r,"eta",eta);
-    r.note="Effektivwerte, ohmsche Last (cos phi=1). Spannungsverhaeltnis stets Windungsverhaeltnis; eta veraendert nur Leistungs-/Strombilanz, kein Modell fuer Spannungsabfall. Idealer Leerlauf ohne Magnetisierungsstrom/Verluste."; break;
+    r.note=PHYSIK_NOTE(46, "Effektivwerte, ohmsche Last (cos phi=1). Spannungsverhaeltnis stets Windungsverhaeltnis; eta veraendert nur Leistungs-/Strombilanz, kein Modell fuer Spannungsabfall. Idealer Leerlauf ohne Magnetisierungsstrom/Verluste."); break;
   }
   case trafoEfficiency: {
     const double eta=c*f/(a*b); if (!(eta>0 && eta<=1)) return bad(e,"Abgegebene Leistung darf die aufgenommene Leistung nicht uebersteigen."); add(r,"eta",eta); break;
@@ -551,11 +554,11 @@ bool evaluate(const Definition& d,const std::vector<double>& v,NativeResult& r,s
   case trafoI2: {
     const double u2=a*c/b;
     add(r,"U2",u2,"V"); add(r,"I2",v[4]*a*f/u2,"A");
-    r.note="Effektivwerte, ohmsche Last. U2/U1=N2/N1 unabhaengig von eta; eta beschreibt nur die Leistungsbilanz."; break;
+    r.note=PHYSIK_NOTE(47, "Effektivwerte, ohmsche Last. U2/U1=N2/N1 unabhaengig von eta; eta beschreibt nur die Leistungsbilanz."); break;
   }
   }
-  if (op>=solenoidB && op<=solenoidLength) r.note="Lange Spule, homogenes Innenfeld, lineares konstantes mur; Randfelder und Saettigung vernachlaessigt.";
-  if (op==coilL || op==coilNL || op==coilNH || op==coilLinkage) r.note="Ideale lineare lange Spule, konstanter Fluss pro Windung, kein Streufluss, konstantes mur; kontinuierliche Ziel-Windungszahl.";
+  if (op>=solenoidB && op<=solenoidLength) r.note=PHYSIK_NOTE(48, "Lange Spule, homogenes Innenfeld, lineares konstantes mur; Randfelder und Saettigung vernachlaessigt.");
+  if (op==coilL || op==coilNL || op==coilNH || op==coilLinkage) r.note=PHYSIK_NOTE(49, "Ideale lineare lange Spule, konstanter Fluss pro Windung, kein Streufluss, konstantes mur; kontinuierliche Ziel-Windungszahl.");
   return true;
 }
 
@@ -603,7 +606,7 @@ bool fieldsCalculate(const std::string& id,const std::vector<double>& values,Nat
   for (const auto& d:definitions) if (id==d.id) { found=&d; break; }
   if (!found) return bad(error,"Unbekannte Feld-Rechenmaske.");
   const auto& d=*found;
-  for (double x:values) if (!std::isfinite(x)) return bad(error,"Alle Eingaben muessen endliche Zahlen sein.");
+  for (double x:values) if (!std::isfinite(x)) return bad(error,PHYSIK_NOTE(118, "Alle Eingaben muessen endliche Zahlen sein."));
 #ifdef PHYSIK_DATA_CATALOG
   size_t expected=d.arity;
 #else
@@ -611,19 +614,19 @@ bool fieldsCalculate(const std::string& id,const std::vector<double>& values,Nat
 #endif
   if (d.max) {
     if (values.empty() || values[0]<d.min || values[0]>d.max || values[0]!=std::floor(values[0]))
-      return bad(error,"Anzahl muss ganzzahlig und innerhalb der angegebenen Grenzen liegen.");
+      return bad(error,PHYSIK_NOTE(119, "Anzahl muss ganzzahlig und innerhalb der angegebenen Grenzen liegen."));
 #ifdef PHYSIK_DATA_CATALOG
     expected+=static_cast<size_t>(values[0])*d.stride;
 #else
     expected+=static_cast<size_t>(values[0])*d.repeated.size();
 #endif
   }
-  if (values.size()!=expected) return bad(error,"Falsche Anzahl von Eingabewerten.");
+  if (values.size()!=expected) return bad(error,PHYSIK_NOTE(120, "Falsche Anzahl von Eingabewerten."));
 #ifdef PHYSIK_DATA_CATALOG
   for(size_t i=0;i<values.size();++i){
     const size_t parameter=i<d.arity?i:d.arity+(i-d.arity)%d.stride;
     const auto domain=static_cast<Domain>((d.domains>>(3*parameter))&7);
-    if(!inDomain(values[i],domain)){error="Ungueltiger Wertebereich: Eingabe "+std::to_string(i+1);return false;}
+    if(!inDomain(values[i],domain)){error=PHYSIK_NOTE(71, "Ungueltiger Wertebereich: Eingabe ")+std::to_string(i+1);return false;}
   }
 #else
   size_t i=0;
@@ -638,11 +641,11 @@ bool fieldsCalculate(const std::string& id,const std::vector<double>& values,Nat
   if (!evaluate(d,values,candidate,error)) return false;
   if (candidate.values.empty()) return bad(error,"Keine endlichen Ergebnisse.");
   for (const auto& value:candidate.values) if (!std::isfinite(value.value))
-    return bad(error,"Ergebnis ausserhalb des endlichen Zahlenbereichs; Eingaben pruefen.");
+    return bad(error,PHYSIK_NOTE(121, "Ergebnis ausserhalb des endlichen Zahlenbereichs; Eingaben pruefen."));
   for (const auto& plot:candidate.plots) {
     if (plot.points.size()>400 || plot.model.size()>400) return bad(error,"Zu viele Diagrammpunkte.");
-    for (const auto& point:plot.points) if (!std::isfinite(point.first)||!std::isfinite(point.second)) return bad(error,"Diagramm ausserhalb des Zahlenbereichs.");
-    for (const auto& point:plot.model) if (!std::isfinite(point.first)||!std::isfinite(point.second)) return bad(error,"Diagramm ausserhalb des Zahlenbereichs.");
+    for (const auto& point:plot.points) if (!std::isfinite(point.first)||!std::isfinite(point.second)) return bad(error,PHYSIK_NOTE(122, "Diagramm ausserhalb des Zahlenbereichs."));
+    for (const auto& point:plot.model) if (!std::isfinite(point.first)||!std::isfinite(point.second)) return bad(error,PHYSIK_NOTE(122, "Diagramm ausserhalb des Zahlenbereichs."));
   }
   result=std::move(candidate); return true;
 }

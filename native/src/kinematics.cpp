@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "kinematics.hpp"
+#include "catalog_data.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -139,11 +140,11 @@ Scaled squareRoot(Scaled value){
   return normalized(std::sqrt(value.fraction),value.exponent/2);
 }
 
-bool fail(std::string& error,const char* message){error=message;return false;}
+bool fail(std::string& error,const std::string& message){error=message;return false;}
 bool asDouble(Scaled value,double& result,std::string& error){
   result=std::scalbn(value.fraction,value.exponent);
-  if(!std::isfinite(result))return fail(error,"Ergebnis zu gross fuer den Zahlenbereich");
-  if(value.fraction!=0&&result==0)return fail(error,"Ergebnis zu klein fuer den Zahlenbereich (Unterlauf)");
+  if(!std::isfinite(result))return fail(error,PHYSIK_NOTE(315,"Ergebnis zu gross fuer den Zahlenbereich"));
+  if(value.fraction!=0&&result==0)return fail(error,PHYSIK_NOTE(316,"Ergebnis zu klein fuer den Zahlenbereich (Unterlauf)"));
   if(result==0)result=0; // Do not display negative zero.
   return true;
 }
@@ -176,11 +177,11 @@ bool timeFromPosition(const std::vector<double>& inputs,KinematicResult& result,
   if(acceleration==0){
     if(startV==0){
       return fail(error,dx.fraction==0?
-        "Nicht eindeutig: Stillstand am Ziel, jede Zeit t >= 0 passt":
-        "Keine physikalische Loesung: Stillstand ausserhalb des Ziels");
+        PHYSIK_NOTE(317,"Nicht eindeutig: Stillstand am Ziel, jede Zeit t >= 0 passt"):
+        PHYSIK_NOTE(318,"Keine physikalische Loesung: Stillstand ausserhalb des Ziels"));
     }
     const Scaled time=divided(dx,v0);
-    if(time.fraction<0)return fail(error,"Keine physikalische Loesung fuer t >= 0");
+    if(time.fraction<0)return fail(error,PHYSIK_NOTE(319,"Keine physikalische Loesung fuer t >= 0"));
     if(!append(result,"t",time,"s",error)||!append(result,"v",v0,"m/s",error))return false;
     rootNote(result.note,"t",startV,acceleration,startV);
     return true;
@@ -192,7 +193,7 @@ bool timeFromPosition(const std::vector<double>& inputs,KinematicResult& result,
   discriminantTerms.addProduct(twice(a),Scaled(inputs[3]));
   discriminantTerms.addProduct(negated(twice(a)),Scaled(inputs[0]));
   const Scaled discriminant=discriminantTerms.value();
-  if(discriminant.fraction<0)return fail(error,"Keine physikalische Loesung: Ziel wird nicht erreicht");
+  if(discriminant.fraction<0)return fail(error,PHYSIK_NOTE(320,"Keine physikalische Loesung: Ziel wird nicht erreicht"));
   struct Root {Scaled time,velocity;double seconds=0,speed=0;};
   Root roots[2];
   std::size_t count=0;
@@ -207,7 +208,7 @@ bool timeFromPosition(const std::vector<double>& inputs,KinematicResult& result,
     if(first.fraction>=0)roots[count++]={first,negated(signedSpeed),0,0};
     if(second.fraction>=0)roots[count++]={second,signedSpeed,0,0};
   }
-  if(count==0)return fail(error,"Keine physikalische Loesung fuer t >= 0");
+  if(count==0)return fail(error,PHYSIK_NOTE(321,"Keine physikalische Loesung fuer t >= 0"));
   for(std::size_t i=0;i<count;++i){
     if(!asDouble(roots[i].time,roots[i].seconds,error)||
        !asDouble(roots[i].velocity,roots[i].speed,error))return false;
@@ -216,7 +217,7 @@ bool timeFromPosition(const std::vector<double>& inputs,KinematicResult& result,
     if(roots[1].seconds<roots[0].seconds)std::swap(roots[0],roots[1]);
     if(roots[0].seconds==roots[1].seconds){
       // Distinct roots must not silently become one double root by rounding.
-      return fail(error,"Zwei Zeiten im Zahlenbereich nicht unterscheidbar");
+      return fail(error,PHYSIK_NOTE(322,"Zwei Zeiten im Zahlenbereich nicht unterscheidbar"));
     }
   }
   for(std::size_t i=0;i<count;++i){
@@ -231,6 +232,9 @@ bool timeFromPosition(const std::vector<double>& inputs,KinematicResult& result,
 }
 
 const std::vector<Calculation>& kinematicsCatalog(){
+#ifdef PHYSIK_DATA_CATALOG
+  return dataKinematics();
+#else
   static const std::vector<Calculation> catalog{
     {"Ort, Geschwindigkeit und Weg","x=x0+v0*t+a*t^2/2; v=v0+a*t","x","m","KIN_STATE",
       {{"Startort x0","m","m"},{"Startgeschw. v0","m/s","m/s"},
@@ -254,14 +258,12 @@ const std::vector<Calculation>& kinematicsCatalog(){
        {"Verschiebung Delta_x","m","m"}}}
   };
   return catalog;
+#endif
 }
 
 bool isKinematic(const std::string& id){return maskFor(id)!=Mask::Unknown;}
 
 std::vector<Unit> kinematicsUnits(const Parameter& parameter){
-  if(parameter.unit=="m")return {{"m",1},{"km",1000},{"cm",.01},{"mm",.001}};
-  if(parameter.unit=="s")return {{"s",1},{"min",60},{"h",3600},{"ms",.001}};
-  if(parameter.unit=="m/s")return {{"m/s",1},{"km/h",1/3.6}};
   return unitOptions(parameter.unit);
 }
 
@@ -271,8 +273,8 @@ bool calculateKinematics(const Calculation& calc,const std::vector<double>& inpu
   const Mask mask=maskFor(calc.id);
   if(mask==Mask::Unknown)return fail(error,"Unbekannte Kinematikformel");
   if(inputs.size()!=inputCount(mask)||calc.parameters.size()!=inputCount(mask))
-    return fail(error,"Falsche Anzahl Eingaben oder unpassende Maskendaten");
-  for(double input:inputs)if(!std::isfinite(input))return fail(error,"Eingabe nicht endlich / zu gross");
+    return fail(error,PHYSIK_NOTE(323,"Falsche Anzahl Eingaben oder unpassende Maskendaten"));
+  for(double input:inputs)if(!std::isfinite(input))return fail(error,PHYSIK_NOTE(324,"Eingabe nicht endlich / zu gross"));
   KinematicResult calculated;calculated.note=modelNote;
   bool success=false;
   switch(mask){
@@ -296,8 +298,8 @@ bool calculateKinematics(const Calculation& calc,const std::vector<double>& inpu
         divided(sumProducts(v0,v0,v,v),twice(absolute(a))):absolute(dx);
       success=append(calculated,"x",x,"m",error)&&append(calculated,"Delta_x",dx,"m",error)&&
               append(calculated,"v",v,"m/s",error)&&append(calculated,"Weg",path,"m",error);
-      calculated.note+=reversal?"\nWeg enthaelt die Umkehr; Delta_x ist die signierte Verschiebung.":
-                                "\nOhne innere Umkehr: Weg = abs(Delta_x).";
+      calculated.note+=reversal?PHYSIK_NOTE(325,"\nWeg enthaelt die Umkehr; Delta_x ist die signierte Verschiebung."):
+                                PHYSIK_NOTE(326,"\nOhne innere Umkehr: Weg = abs(Delta_x).");
       break;
     }
     case Mask::TimeX:
@@ -306,23 +308,23 @@ bool calculateKinematics(const Calculation& calc,const std::vector<double>& inpu
     case Mask::TimeV:{
       const Scaled v0(inputs[0]),a(inputs[1]),v(inputs[2]);
       if(inputs[1]==0)return fail(error,inputs[2]==inputs[0]?
-        "Nicht eindeutig: a = 0 und v = v0, jede Zeit t >= 0 passt":
-        "Keine physikalische Loesung: a = 0 und v != v0");
+        PHYSIK_NOTE(327,"Nicht eindeutig: a = 0 und v = v0, jede Zeit t >= 0 passt"):
+        PHYSIK_NOTE(328,"Keine physikalische Loesung: a = 0 und v != v0"));
       const Scaled t=divided(subtracted(v,v0),a);
-      if(t.fraction<0)return fail(error,"Keine physikalische Loesung fuer t >= 0");
+      if(t.fraction<0)return fail(error,PHYSIK_NOTE(329,"Keine physikalische Loesung fuer t >= 0"));
       const Scaled dx=multiplied(half(added(v0,v)),t);
       success=append(calculated,"t",t,"s",error)&&append(calculated,"Delta_x",dx,"m",error);
       break;
     }
     case Mask::AccelV:{
-      if(inputs[2]<=0)return fail(error,"Zur Bestimmung von a muss Zeit t > 0 sein");
+      if(inputs[2]<=0)return fail(error,PHYSIK_NOTE(330,"Zur Bestimmung von a muss Zeit t > 0 sein"));
       const Scaled v0(inputs[0]),v(inputs[1]),t(inputs[2]);
       const Scaled a=divided(subtracted(v,v0),t),dx=multiplied(half(added(v0,v)),t);
       success=append(calculated,"a",a,"m/s^2",error)&&append(calculated,"Delta_x",dx,"m",error);
       break;
     }
     case Mask::AccelX:{
-      if(inputs[2]<=0)return fail(error,"Zur Bestimmung von a muss Zeit t > 0 sein");
+      if(inputs[2]<=0)return fail(error,PHYSIK_NOTE(331,"Zur Bestimmung von a muss Zeit t > 0 sein"));
       const Scaled x0(inputs[0]),v0(inputs[1]),t(inputs[2]),x(inputs[3]);
       PositionSum residual;
       residual.add(x);residual.add(negated(x0));residual.addProduct(negated(v0),t);
@@ -332,7 +334,7 @@ bool calculateKinematics(const Calculation& calc,const std::vector<double>& inpu
       break;
     }
     case Mask::InitialV:{
-      if(inputs[2]<=0)return fail(error,"Zur Bestimmung von v0 muss Zeit t > 0 sein");
+      if(inputs[2]<=0)return fail(error,PHYSIK_NOTE(332,"Zur Bestimmung von v0 muss Zeit t > 0 sein"));
       const Scaled x0(inputs[0]),a(inputs[1]),t(inputs[2]),x(inputs[3]);
       Scaled changeResidual;
       const Scaled halfChange=productWithResidual(a,half(t),changeResidual);
@@ -349,14 +351,14 @@ bool calculateKinematics(const Calculation& calc,const std::vector<double>& inpu
     case Mask::AccelDx:{
       const Scaled v0(inputs[0]),v(inputs[1]),dx(inputs[2]),sum=added(v0,v);
       if(dx.fraction==0)return fail(error,sum.fraction==0?
-        "Nicht eindeutig: Delta_x = 0 und v0 + v = 0, a und t sind nicht festgelegt":
-        "Keine physikalische Loesung mit t > 0 bei Delta_x = 0");
-      if(sum.fraction==0)return fail(error,"Keine physikalische Loesung: mittlere Geschwindigkeit ist 0 bei Delta_x != 0");
+        PHYSIK_NOTE(333,"Nicht eindeutig: Delta_x = 0 und v0 + v = 0, a und t sind nicht festgelegt"):
+        PHYSIK_NOTE(334,"Keine physikalische Loesung mit t > 0 bei Delta_x = 0"));
+      if(sum.fraction==0)return fail(error,PHYSIK_NOTE(335,"Keine physikalische Loesung: mittlere Geschwindigkeit ist 0 bei Delta_x != 0"));
       const Scaled t=divided(twice(dx),sum);
-      if(t.fraction<=0)return fail(error,"Keine physikalische Loesung mit t > 0 fuer diese Vorzeichen");
+      if(t.fraction<=0)return fail(error,PHYSIK_NOTE(336,"Keine physikalische Loesung mit t > 0 fuer diese Vorzeichen"));
       const Scaled a=divided(subtracted(v,v0),t);
       success=append(calculated,"a",a,"m/s^2",error)&&append(calculated,"t",t,"s",error);
-      calculated.note+="\nDelta_x ist signiert, nicht der zurueckgelegte Weg; t > 0.";
+      calculated.note+=PHYSIK_NOTE(337,"\nDelta_x ist signiert, nicht der zurueckgelegte Weg; t > 0.");
       break;
     }
     case Mask::Unknown:break;

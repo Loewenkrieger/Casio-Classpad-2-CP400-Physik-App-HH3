@@ -173,7 +173,7 @@ Workflow workflow(Kind k){
   return w;
 }
 #endif
-bool fail(std::string& error,const char* message){error=message;return false;}
+bool fail(std::string& error,const std::string& message){error=message;return false;}
 void add(NativeResult& r,const char* name,double value,const char* unit){r.values.push_back({name,value,unit});}
 bool validResult(const NativeResult& r){
   if(r.values.empty())return false;
@@ -188,10 +188,10 @@ bool validResult(const NativeResult& r){
 void vectorResult(NativeResult& r,double x,double y){
   add(r,"vx",x,"m/s");add(r,"vy",y,"m/s");add(r,"v",std::hypot(x,y),"m/s");
   add(r,"alpha",x==0&&y==0?0:std::atan2(y,x),"rad");
-  if(x==0&&y==0)r.note+=" Nullvektor: Richtung nicht definiert, alpha=0 als Konvention.";
+  if(x==0&&y==0)r.note+=PHYSIK_NOTE(50, " Nullvektor: Richtung nicht definiert, alpha=0 als Konvention.");
 }
 bool projectile(NativeResult& r,double h,double vx,double vy,double g,std::string& error){
-  if(h<0||g<=0)return fail(error,"Starthoehe muss >= 0 und g > 0 sein.");
+  if(h<0||g<=0)return fail(error,PHYSIK_NOTE(123, "Starthoehe muss >= 0 und g > 0 sein."));
   const double d=std::hypot(vy,std::sqrt(2*g*h));
   const double t=vy>=0?(vy+d)/g:(h==0?0:2*h/(d-vy));
   const double peak=std::max(0.0,vy)/g,hitVy=vy-g*t;
@@ -207,24 +207,24 @@ bool projectile(NativeResult& r,double h,double vx,double vy,double g,std::strin
     plot.points.emplace_back(vx*ti,i==64?0:h+(vy-g*ti/2)*ti);
   }
   r.plots.push_back(std::move(plot));
-  r.note="Ohne Luftwiderstand; +y aufwaerts; Landung auf y=0; g ist der Betrag.";
+  r.note=PHYSIK_NOTE(51, "Ohne Luftwiderstand; +y aufwaerts; Landung auf y=0; g ist der Betrag.");
   return true;
 }
 bool projectileHeight(NativeResult& r,const std::vector<double>& z,bool state,std::string& error){
   const double h0=z[0],target=z[1],v0=z[2],angle=z[3],g=z[4],delta=h0-target;
   if(v0<0||std::abs(angle)>pi/2||g<=0)
-    return fail(error,"Starttempo muss >= 0, g > 0 und -90 <= Winkel <= 90 Grad sein.");
-  if(!std::isfinite(delta))return fail(error,"Hoehendifferenz liegt ausserhalb des Zahlenbereichs.");
+    return fail(error,PHYSIK_NOTE(124, "Starttempo muss >= 0, g > 0 und -90 <= Winkel <= 90 Grad sein."));
+  if(!std::isfinite(delta))return fail(error,PHYSIK_NOTE(125, "Hoehendifferenz liegt ausserhalb des Zahlenbereichs."));
   const double vx=std::abs(angle)==pi/2?0:v0*std::cos(angle),vy=v0*std::sin(angle);
-  if(delta<0&&vy<=0)return fail(error,"Hoeheres Ziel ist ohne aufwaerts gerichtete Startgeschwindigkeit unerreichbar.");
+  if(delta<0&&vy<=0)return fail(error,PHYSIK_NOTE(126, "Hoeheres Ziel ist ohne aufwaerts gerichtete Startgeschwindigkeit unerreichbar."));
   // Work in velocity magnitudes, avoiding squared velocities in the discriminant.
   const double change=std::sqrt(g)*std::sqrt(std::abs(delta))*std::sqrt(2.0);
-  if(!std::isfinite(change)||(delta!=0&&change==0))return fail(error,"Zielhoehengleichung ist nicht darstellbar.");
+  if(!std::isfinite(change)||(delta!=0&&change==0))return fail(error,PHYSIK_NOTE(127, "Zielhoehengleichung ist nicht darstellbar."));
   double d=0;
   if(delta>=0)d=std::hypot(vy,change);
   else {
     const double ratio=change/vy;
-    if(ratio>1+8*2.220446049250313e-16)return fail(error,"Zielhoehe liegt oberhalb des Scheitels und ist unerreichbar.");
+    if(ratio>1+8*2.220446049250313e-16)return fail(error,PHYSIK_NOTE(128, "Zielhoehe liegt oberhalb des Scheitels und ist unerreichbar."));
     const double bounded=std::min(1.0,ratio);
     d=vy*std::sqrt((1-bounded)*(1+bounded));
   }
@@ -234,8 +234,8 @@ bool projectileHeight(NativeResult& r,const std::vector<double>& z,bool state,st
   double ascending=d==0?end:vy>=0?(sum==0?0:-2*delta/sum):-sum/g;
   if(ascending==0)ascending=0;
   if(!std::isfinite(end)||!std::isfinite(ascending)||end<0||(end==0&&delta!=0)||(upHit&&delta<0&&ascending==0))
-    return fail(error,"Kein darstellbarer absteigender Zielhoehentreffer ab dem Start.");
-  if(state&&(z[5]<0||z[5]>end))return fail(error,"Zeit muss zwischen 0 und dem absteigenden Zielhoehentreffer liegen.");
+    return fail(error,PHYSIK_NOTE(129, "Kein darstellbarer absteigender Zielhoehentreffer ab dem Start."));
+  if(state&&(z[5]<0||z[5]>end))return fail(error,PHYSIK_NOTE(130, "Zeit muss zwischen 0 und dem absteigenden Zielhoehentreffer liegen."));
   const double peak=std::max(0.0,vy)/g;
   add(r,"v0",v0,"m/s");add(r,"vx0",vx,"m/s");add(r,"vy0",vy,"m/s");
   add(r,"h_Start",h0,"m");add(r,"h_Ziel",target,"m");add(r,"t_Scheitel",peak,"s");
@@ -246,9 +246,9 @@ bool projectileHeight(NativeResult& r,const std::vector<double>& z,bool state,st
   add(r,"Zieltreffer",upHit&&d>0?2:1,"1");
   add(r,"vx_Ziel",vx,"m/s");add(r,"vy_Ziel",-d,"m/s");add(r,"v_Ziel",std::hypot(vx,d),"m/s");
   add(r,"alpha_Ziel",vx==0&&d==0?0:std::atan2(-d,vx),"rad");
-  r.note="Ohne Luftwiderstand; x0=0, +y aufwaerts; Hoehennullpunkt frei. Flugende ist der absteigende Zielhoehentreffer, nicht y=0.";
-  if(!upHit)r.note+=" Aufsteigender Hoehentreffer liegt vor dem Start und gehoert nicht zum Flug.";
-  if(d==0)r.note+=" Scheitelberuehrung: auf- und absteigende Hoehenzeit fallen zusammen.";
+  r.note=PHYSIK_NOTE(52, "Ohne Luftwiderstand; x0=0, +y aufwaerts; Hoehennullpunkt frei. Flugende ist der absteigende Zielhoehentreffer, nicht y=0.");
+  if(!upHit)r.note+=PHYSIK_NOTE(53, " Aufsteigender Hoehentreffer liegt vor dem Start und gehoert nicht zum Flug.");
+  if(d==0)r.note+=PHYSIK_NOTE(54, " Scheitelberuehrung: auf- und absteigende Hoehenzeit fallen zusammen.");
   if(state){
     const double t=z[5],y=t==end?target:std::fma(vy-g*t/2,t,h0),stateVy=t==end?-d:vy-g*t;
     add(r,"t",t,"s");add(r,"x",vx*t,"m");add(r,"y",y,"m");vectorResult(r,vx,stateVy);
@@ -261,7 +261,7 @@ bool projectileHeight(NativeResult& r,const std::vector<double>& z,bool state,st
   r.plots.push_back(std::move(plot));return true;
 }
 bool braking(NativeResult& r,double v,double tr,double a,double obstacle,std::string& error){
-  if(v<0||tr<0||a<=0||obstacle<0)return fail(error,"v, Reaktionszeit und Abstand muessen >= 0, Bremsbetrag > 0 sein.");
+  if(v<0||tr<0||a<=0||obstacle<0)return fail(error,PHYSIK_NOTE(131, "v, Reaktionszeit und Abstand muessen >= 0, Bremsbetrag > 0 sein."));
   const double reaction=v*tr,brake=v*v/(2*a),stop=reaction+brake;
   add(r,"v0",v,"m/s");add(r,"a_Betrag",a,"m/s^2");add(r,"s_Reaktion",reaction,"m");
   add(r,"s_Bremsen",brake,"m");add(r,"s_Anhalten",stop,"m");
@@ -274,7 +274,7 @@ bool braking(NativeResult& r,double v,double tr,double a,double obstacle,std::st
     add(r,"t_Hindernis",time,"s");add(r,"v_Hindernis",hit,"m/s");
   }
   add(r,"Hindernisphase",phase,"1");
-  r.note="Ebene Fahrbahn, konstante Verzoegerung nach Reaktionszeit. Phase 0: Stillstand vor/am Hindernis; 1: Reaktion; 2: Bremsen.";
+  r.note=PHYSIK_NOTE(55, "Ebene Fahrbahn, konstante Verzoegerung nach Reaktionszeit. Phase 0: Stillstand vor/am Hindernis; 1: Reaktion; 2: Bremsen.");
   return true;
 }
 
@@ -284,12 +284,12 @@ bool body(Body& b,double x,double v,unsigned n,const std::vector<double>& z,unsi
           bool forward,std::string& error){
   for(unsigned i=0;i<n;++i){
     const double dt=z[offset+4*i+component],a=z[offset+4*i+component+1];
-    if(dt<0||(i==0&&dt==0))return fail(error,"Erste Phasendauer muss > 0 sein; zweite darf 0 sein.");
+    if(dt<0||(i==0&&dt==0))return fail(error,PHYSIK_NOTE(132, "Erste Phasendauer muss > 0 sein; zweite darf 0 sein."));
     if(dt==0)continue;
     b.phases.push_back({b.end,dt,x,v,a});
     x+=(v+a*dt/2)*dt;v+=a*dt;b.end+=dt;
-    if(!std::isfinite(x)||!std::isfinite(v)||!std::isfinite(b.end))return fail(error,"Phasenwerte ueberschreiten den Zahlenbereich.");
-    if(forward&&v<0)return fail(error,"Ueberholen: kein Richtungswechsel innerhalb der eingegebenen Phasen.");
+    if(!std::isfinite(x)||!std::isfinite(v)||!std::isfinite(b.end))return fail(error,PHYSIK_NOTE(133, "Phasenwerte ueberschreiten den Zahlenbereich."));
+    if(forward&&v<0)return fail(error,PHYSIK_NOTE(134, "Ueberholen: kein Richtungswechsel innerhalb der eingegebenen Phasen."));
   }
   return true;
 }
@@ -301,9 +301,9 @@ double velocity(const Body& b,double t){const auto& q=at(b,t);return q.v+q.a*(t-
 
 // Scale the polynomial before solving, then keep only roots in this finite interval.
 bool roots(double a,double b,double c,double duration,std::vector<double>& out,std::string& error){
-  if(!std::isfinite(a)||!std::isfinite(b)||!std::isfinite(c))return fail(error,"Bewegungsgleichung ausserhalb des Zahlenbereichs.");
+  if(!std::isfinite(a)||!std::isfinite(b)||!std::isfinite(c))return fail(error,PHYSIK_NOTE(135, "Bewegungsgleichung ausserhalb des Zahlenbereichs."));
   const double scale=std::max({std::abs(a),std::abs(b),std::abs(c)});
-  if(scale==0)return fail(error,"Nicht eindeutig: Koerper stimmen waehrend eines ganzen Zeitabschnitts ueberein.");
+  if(scale==0)return fail(error,PHYSIK_NOTE(136, "Nicht eindeutig: Koerper stimmen waehrend eines ganzen Zeitabschnitts ueberein."));
   const double originalA=a,originalB=b,originalC=c;
   a/=scale;b/=scale;c/=scale;
   auto keep=[&](double t){
@@ -330,7 +330,7 @@ bool encounter(NativeResult& r,const std::vector<double>& z,bool passing,std::st
   double target=0;
   if(passing){
     if(z[1]<0||z[2]<0||z[3]<=0||z[4]<=0||z[5]<0||z[6]<0)
-      return fail(error,"Ueberholen: Anfangstempi >= 0, Laengen > 0, Luecken >= 0 erforderlich.");
+      return fail(error,PHYSIK_NOTE(137, "Ueberholen: Anfangstempi >= 0, Laengen > 0, Luecken >= 0 erforderlich."));
     target=z[3]+z[6];
     if(!body(a,0,z[1],n,z,base,0,true,error)||!body(b,z[4]+z[5],z[2],n,z,base,2,true,error))return false;
     add(r,"Relativweg",z[3]+z[4]+z[5]+z[6],"m");
@@ -352,7 +352,7 @@ bool encounter(NativeResult& r,const std::vector<double>& z,bool passing,std::st
   }
   std::sort(times.begin(),times.end());
   times.erase(std::unique(times.begin(),times.end()),times.end());
-  if(times.empty())return fail(error,"Kein gueltiges Treffen bzw. vollendetes Ueberholen innerhalb beider Bewegungsabschnitte.");
+  if(times.empty())return fail(error,PHYSIK_NOTE(138, "Kein gueltiges Treffen bzw. vollendetes Ueberholen innerhalb beider Bewegungsabschnitte."));
   add(r,"Loesungen",static_cast<double>(times.size()),"1");add(r,"t",times.front(),"s");add(r,"Gueltig_bis",end,"s");
   for(std::size_t i=0;i<times.size();++i){
     const std::string suffix="_"+std::to_string(i+1);
@@ -366,8 +366,8 @@ bool encounter(NativeResult& r,const std::vector<double>& z,bool passing,std::st
     for(unsigned i=0;i<=64;++i){const double t=end*(i/64.0);plot.points.emplace_back(t,position(*obj,t));}
     r.plots.push_back(std::move(plot));
   }
-  r.note="Signierte Orte und Geschwindigkeiten; je Koerper 1-2 endliche, stetig verbundene Phasen mit konstantem a; keine Extrapolation.";
-  if(passing)r.note+=" A/B sind Fahrzeugfronten; erste Loesung ist das vollendete Ueberholen inklusive beider Laengen und Luecken.";
+  r.note=PHYSIK_NOTE(56, "Signierte Orte und Geschwindigkeiten; je Koerper 1-2 endliche, stetig verbundene Phasen mit konstantem a; keine Extrapolation.");
+  if(passing)r.note+=PHYSIK_NOTE(57, " A/B sind Fahrzeugfronten; erste Loesung ist das vollendete Ueberholen inklusive beider Laengen und Luecken.");
   return true;
 }
 void circle(NativeResult& r,double radius,double omega,double mass){
@@ -385,15 +385,15 @@ bool solve(Kind k,const std::vector<double>& z,NativeResult& r,std::string& erro
       if(z[1]<0)return fail(error,"Starttempo muss >= 0 sein.");
       return projectile(r,z[0],z[1],0,z[2],error);
     case Oblique:{
-      if(z[1]<0||std::abs(z[2])>pi/2)return fail(error,"v0 muss >= 0, Winkel zwischen -90 und 90 Grad sein.");
+      if(z[1]<0||std::abs(z[2])>pi/2)return fail(error,PHYSIK_NOTE(139, "v0 muss >= 0, Winkel zwischen -90 und 90 Grad sein."));
       const double vx=std::abs(z[2])==pi/2?0:z[1]*std::cos(z[2]);
       return projectile(r,z[0],vx,z[1]*std::sin(z[2]),z[3],error);
     }
     case Target:{
       if(z[0]<=0||z[1]<0||z[2]<0||std::abs(z[3])>=pi/2||z[4]<=0)
-        return fail(error,"Zielentfernung und g > 0, Hoehen >= 0 und -90 < Winkel < 90 Grad erforderlich.");
+        return fail(error,PHYSIK_NOTE(140, "Zielentfernung und g > 0, Hoehen >= 0 und -90 < Winkel < 90 Grad erforderlich."));
       const double drop=z[0]*std::tan(z[3])-(z[2]-z[1]);
-      if(drop<=0)return fail(error,"Ziel liegt auf/oberhalb der Starttangente: kein endliches Starttempo.");
+      if(drop<=0)return fail(error,PHYSIK_NOTE(141, "Ziel liegt auf/oberhalb der Starttangente: kein endliches Starttempo."));
       const double vx=z[0]*std::sqrt(z[4]/(2*drop)),vy=vx*std::tan(z[3]),t=z[0]/vx;
       if(!projectile(r,z[1],vx,vy,z[4],error))return false;
       add(r,"t_Ziel",t,"s");add(r,"y_Ziel",z[2],"m");add(r,"vy_Ziel",vy-z[4]*t,"m/s");
@@ -402,10 +402,10 @@ bool solve(Kind k,const std::vector<double>& z,NativeResult& r,std::string& erro
     case ProjectileState:case ProjectileHeight:return projectileHeight(r,z,k==ProjectileState,error);
     case BrakeA:return braking(r,z[0],z[1],z[2],z[3],error);
     case BrakeMu:
-      if(z[2]<=0||z[3]<=0)return fail(error,"Reibungszahl und g muessen > 0 sein.");
+      if(z[2]<=0||z[3]<=0)return fail(error,PHYSIK_NOTE(142, "Reibungszahl und g muessen > 0 sein."));
       return braking(r,z[0],z[1],z[2]*z[3],z[4],error);
     case SafeSpeed:{
-      if(z[0]<0||z[1]<0||z[2]<=0||z[3]<=0)return fail(error,"Weg und Reaktionszeit >= 0, Reibungszahl und g > 0 erforderlich.");
+      if(z[0]<0||z[1]<0||z[2]<=0||z[3]<=0)return fail(error,PHYSIK_NOTE(143, "Weg und Reaktionszeit >= 0, Reibungszahl und g > 0 erforderlich."));
       const double a=z[2]*z[3];
       const double v=z[0]==0?0:2*z[0]/(z[1]+std::hypot(z[1],std::sqrt(2*z[0]/a)));
       if(!braking(r,v,z[1],a,z[0],error))return false;
@@ -413,14 +413,14 @@ bool solve(Kind k,const std::vector<double>& z,NativeResult& r,std::string& erro
     }
     case RequiredBrake:{
       if(z[0]<=0||z[1]<0||z[2]<=z[0]*z[1]||z[3]<=0)
-        return fail(error,"v und g > 0, Reaktionszeit >= 0; Weg muss groesser als der Reaktionsweg sein.");
+        return fail(error,PHYSIK_NOTE(144, "v und g > 0, Reaktionszeit >= 0; Weg muss groesser als der Reaktionsweg sein."));
       const double a=z[0]*z[0]/(2*(z[2]-z[0]*z[1]));
       if(!braking(r,z[0],z[1],a,z[2],error))return false;
       add(r,"mu_erforderlich",a/z[3],"1");return true;
     }
     case Encounter:case Passing:return encounter(r,z,k==Passing,error);
     case Components:
-      if(z[0]<0)return fail(error,"Geschwindigkeitsbetrag muss >= 0 sein.");
+      if(z[0]<0)return fail(error,PHYSIK_NOTE(145, "Geschwindigkeitsbetrag muss >= 0 sein."));
       vectorResult(r,z[0]*std::cos(z[1]),z[0]*std::sin(z[1]));return true;
     case VectorSum:{
       double x=0,y=0;
@@ -432,59 +432,59 @@ bool solve(Kind k,const std::vector<double>& z,NativeResult& r,std::string& erro
       vectorResult(r,x,y);r.plots.push_back(std::move(plot));return true;
     }
     case River:case RiverSteer:{
-      if(z[0]<=0||z[2]<=0)return fail(error,"Flussbreite und Bootstempo muessen > 0 sein.");
-      if(k==RiverSteer&&std::abs(z[1])>=z[2])return fail(error,"Gegenueber anlegen erfordert Bootstempo > Betrag der Stroemung.");
+      if(z[0]<=0||z[2]<=0)return fail(error,PHYSIK_NOTE(146, "Flussbreite und Bootstempo muessen > 0 sein."));
+      if(k==RiverSteer&&std::abs(z[1])>=z[2])return fail(error,PHYSIK_NOTE(147, "Gegenueber anlegen erfordert Bootstempo > Betrag der Stroemung."));
       const double angle=k==River?z[3]:std::asin(-z[1]/z[2]);
-      if(std::abs(angle)>=pi/2)return fail(error,"Steuerwinkel muss zwischen -90 und 90 Grad liegen.");
+      if(std::abs(angle)>=pi/2)return fail(error,PHYSIK_NOTE(148, "Steuerwinkel muss zwischen -90 und 90 Grad liegen."));
       const double x=k==RiverSteer?0:z[1]+z[2]*std::sin(angle),y=z[2]*std::cos(angle),t=z[0]/y;
       vectorResult(r,x,y);add(r,"Steuerwinkel",angle,"rad");add(r,"t_Ueberfahrt",t,"s");add(r,"Abdrift",x*t,"m");
       r.plots.push_back({"Flussfahrt","stromabwaerts","m","quer","m",{{0,0},{x*t,z[0]}},{},true});
-      r.note="Stroemung +x, gegenueberliegendes Ufer +y. Steuerwinkel ab +y, positiv stromabwaerts; konstante Geschwindigkeiten.";return true;
+      r.note=PHYSIK_NOTE(58, "Stroemung +x, gegenueberliegendes Ufer +y. Steuerwinkel ab +y, positiv stromabwaerts; konstante Geschwindigkeiten.");return true;
     }
     case WorkAngle:{
-      if(z[0]<0||z[1]<0||z[3]<=0)return fail(error,"Kraftbetrag und Weg >= 0, Zeit > 0 erforderlich.");
+      if(z[0]<0||z[1]<0||z[3]<=0)return fail(error,PHYSIK_NOTE(149, "Kraftbetrag und Weg >= 0, Zeit > 0 erforderlich."));
       const double force=z[0]*std::cos(z[2]),work=force*z[1];
       add(r,"F_parallel",force,"N");add(r,"W",work,"J");add(r,"P",work/z[3],"W");return true;
     }
     case WorkLift:{
-      if(z[0]<=0||z[2]<=0||z[3]<=0)return fail(error,"Masse, g und Zeit muessen > 0 sein.");
+      if(z[0]<=0||z[2]<=0||z[3]<=0)return fail(error,PHYSIK_NOTE(150, "Masse, g und Zeit muessen > 0 sein."));
       const double force=z[0]*z[2],work=force*z[1];
-      add(r,"F_G",force,"N");add(r,"W",work,"J");add(r,"P",work/z[3],"W");r.note="Quasistatisch; negative Hoehenaenderung bedeutet negative Hubarbeit.";return true;
+      add(r,"F_G",force,"N");add(r,"W",work,"J");add(r,"P",work/z[3],"W");r.note=PHYSIK_NOTE(59, "Quasistatisch; negative Hoehenaenderung bedeutet negative Hubarbeit.");return true;
     }
     case WorkFriction:
-      if(z[0]<0||z[1]<0)return fail(error,"Reibungskraftbetrag und Weg muessen >= 0 sein.");
+      if(z[0]<0||z[1]<0)return fail(error,PHYSIK_NOTE(151, "Reibungskraftbetrag und Weg muessen >= 0 sein."));
       add(r,"W_Reibung",-z[0]*z[1],"J");add(r,"Q",z[0]*z[1],"J");return true;
     case WorkSpring:
       if(z[0]<=0)return fail(error,"Federkonstante muss > 0 sein.");
       add(r,"E1",z[0]*z[1]*z[1]/2,"J");add(r,"E2",z[0]*z[2]*z[2]/2,"J");
       add(r,"W_Feder",z[0]*(z[1]*z[1]-z[2]*z[2])/2,"J");
-      add(r,"W_aussen",-r.values.back().value,"J");r.note="Ideale Hooke-Feder, signierte Auslenkung ab Ruhelage; aeussere Arbeit quasistatisch.";return true;
+      add(r,"W_aussen",-r.values.back().value,"J");r.note=PHYSIK_NOTE(60, "Ideale Hooke-Feder, signierte Auslenkung ab Ruhelage; aeussere Arbeit quasistatisch.");return true;
     case EnergyV:case EnergyH:case EnergyLoss:{
       const double m=z[0],v1=z[1],h1=z[2],g=z[6];
       if(m<=0||v1<0||g<=0||(k!=EnergyV&&z[3]<0)||(k!=EnergyLoss&&z[5]<0))
-        return fail(error,"Masse und g > 0, Geschwindigkeitsbetraege und Waerme >= 0 erforderlich.");
+        return fail(error,PHYSIK_NOTE(152, "Masse und g > 0, Geschwindigkeitsbetraege und Waerme >= 0 erforderlich."));
       double v2=k==EnergyV?0:z[3],h2=k==EnergyH?0:z[k==EnergyV?3:4];
       const double work=z[k==EnergyV||k==EnergyH?4:5];
       double heat=k==EnergyLoss?0:z[5];
       const double e1=m*(v1*v1/2+g*h1);
       if(k==EnergyV){
         const double square=v1*v1+2*g*(h1-h2)+2*(work-heat)/m;
-        if(square<0)return fail(error,"Energie reicht fuer die vorgegebene Endhoehe nicht aus.");
+        if(square<0)return fail(error,PHYSIK_NOTE(153, "Energie reicht fuer die vorgegebene Endhoehe nicht aus."));
         v2=std::sqrt(square);
       }else if(k==EnergyH)h2=h1+(v1*v1-v2*v2)/(2*g)+(work-heat)/(m*g);
       const double e2=m*(v2*v2/2+g*h2);
       if(k==EnergyLoss){
         heat=e1+work-e2;
         if(heat<0&&-heat<=16*2.220446049250313e-16*std::max({std::abs(e1),std::abs(work),std::abs(e2)}))heat=0;
-        if(heat<0)return fail(error,"Negative Verlustwaerme: Zustaende erfordern zusaetzliche Energiezufuhr.");
+        if(heat<0)return fail(error,PHYSIK_NOTE(154, "Negative Verlustwaerme: Zustaende erfordern zusaetzliche Energiezufuhr."));
       }
       add(r,"v2",v2,"m/s");add(r,"h2",h2,"m");add(r,"Q",heat,"J");
       add(r,"W_ext",work,"J");add(r,"E1",e1,"J");add(r,"E2",e2,"J");
       add(r,"h_max_ideal",h2+v2*v2/(2*g),"m");
-      r.note="E=m*v^2/2+m*g*h; E2=E1+W_ext-Q. Hoehen ab frei waehlbarem Nullniveau. h_max_ideal bei anschliessender verlustfreier Umwandlung aller Bewegungsenergie.";return true;
+      r.note=PHYSIK_NOTE(61, "E=m*v^2/2+m*g*h; E2=E1+W_ext-Q. Hoehen ab frei waehlbarem Nullniveau. h_max_ideal bei anschliessender verlustfreier Umwandlung aller Bewegungsenergie.");return true;
     }
     case Elastic:case Inelastic:{
-      if(z[0]<=0||z[1]<=0)return fail(error,"Beide Massen muessen > 0 sein.");
+      if(z[0]<=0||z[1]<=0)return fail(error,PHYSIK_NOTE(155, "Beide Massen muessen > 0 sein."));
       const double scale=std::max(z[0],z[1]),m1=z[0]/scale,m2=z[1]/scale;
       const double fraction=m1/(m1+m2),other=m2/(m1+m2),common=fraction*z[2]+other*z[3];
       const double relative=z[2]-z[3];
@@ -493,46 +493,46 @@ bool solve(Kind k,const std::vector<double>& z,NativeResult& r,std::string& erro
       const double before=(z[0]*z[2]*z[2]+z[1]*z[3]*z[3])/2,after=(z[0]*v1*v1+z[1]*v2*v2)/2;
       add(r,"v1_nach",v1,"m/s");add(r,"v2_nach",v2,"m/s");add(r,"p_vor",z[0]*z[2]+z[1]*z[3],"kg*m/s");
       add(r,"p_nach",z[0]*v1+z[1]*v2,"kg*m/s");add(r,"K_vor",before,"J");add(r,"K_nach",after,"J");add(r,"Delta_K",after-before,"J");
-      r.note="Isolierter, zentraler Stoss in 1D, beide Geschwindigkeiten auf derselben signierten Achse; tatsaechlicher Kontakt vorausgesetzt.";return true;
+      r.note=PHYSIK_NOTE(62, "Isolierter, zentraler Stoss in 1D, beide Geschwindigkeiten auf derselben signierten Achse; tatsaechlicher Kontakt vorausgesetzt.");return true;
     }
     case Incline:case InclineHeight:{
       const double m=z[0],g=z[6],ms=z[k==Incline?2:3],mk=z[k==Incline?3:4],v0=z[k==Incline?4:5];
-      if(m<=0||g<=0||mk<0||ms<mk)return fail(error,"Masse und g > 0; Haftzahl >= Gleitreibzahl >= 0 erforderlich.");
-      if(k==InclineHeight&&(z[2]<=0||z[1]<0||z[1]>=z[2]))return fail(error,"Laenge > 0 und 0 <= Hoehe < Laenge erforderlich.");
+      if(m<=0||g<=0||mk<0||ms<mk)return fail(error,PHYSIK_NOTE(156, "Masse und g > 0; Haftzahl >= Gleitreibzahl >= 0 erforderlich."));
+      if(k==InclineHeight&&(z[2]<=0||z[1]<0||z[1]>=z[2]))return fail(error,PHYSIK_NOTE(157, "Laenge > 0 und 0 <= Hoehe < Laenge erforderlich."));
       const double angle=k==Incline?z[1]:std::asin(z[1]/z[2]),distance=z[k==Incline?5:2];
-      if(angle<0||angle>=pi/2||distance<0)return fail(error,"0 <= Neigung < 90 Grad und Weg >= 0 erforderlich.");
+      if(angle<0||angle>=pi/2||distance<0)return fail(error,PHYSIK_NOTE(158, "0 <= Neigung < 90 Grad und Weg >= 0 erforderlich."));
       const double down=m*g*std::sin(angle),normal=m*g*std::cos(angle);
       const bool stationary=v0==0&&std::tan(angle)<=ms;
       const double direction=v0<0?-1:1,friction=stationary?-down:-direction*mk*normal,a=(down+friction)/m;
       add(r,"alpha",angle,"rad");add(r,"F_H",down,"N");add(r,"N",normal,"N");add(r,"F_R",friction,"N");
       add(r,"F_res",down+friction,"N");add(r,"a",a,"m/s^2");add(r,"Haftet",stationary?1:0,"1");
-      r.note="+ entlang Ebene abwaerts. Haftreibung nur bei v0=0; sonst Gleitreibung entgegen Bewegung. Auswertung endet spaetestens beim ersten Stillstand.";
-      if(stationary){add(r,"Weg_erreicht",distance==0?1:0,"1");add(r,"v_aktuell",0,"m/s");if(distance==0)add(r,"t",0,"s");else r.note+=" Vorgegebener Weg wird aus Ruhe nicht erreicht.";return true;}
+      r.note=PHYSIK_NOTE(63, "+ entlang Ebene abwaerts. Haftreibung nur bei v0=0; sonst Gleitreibung entgegen Bewegung. Auswertung endet spaetestens beim ersten Stillstand.");
+      if(stationary){add(r,"Weg_erreicht",distance==0?1:0,"1");add(r,"v_aktuell",0,"m/s");if(distance==0)add(r,"t",0,"s");else r.note+=PHYSIK_NOTE(72, " Vorgegebener Weg wird aus Ruhe nicht erreicht.");return true;}
       const double along=a*direction,speed=std::abs(v0),square=speed*speed+2*along*distance;
       if(along<0){add(r,"s_Stillstand",speed*speed/(-2*along),"m");add(r,"t_Stillstand",speed/(-along),"s");}
       add(r,"Weg_erreicht",square<0?0:1,"1");
-      if(square<0){r.note+=" Vorgegebener Weg liegt hinter dem ersten Stillstand; keine Fortsetzung mit unveraenderter Reibungsrichtung.";return true;}
+      if(square<0){r.note+=PHYSIK_NOTE(64, " Vorgegebener Weg liegt hinter dem ersten Stillstand; keine Fortsetzung mit unveraenderter Reibungsrichtung.");return true;}
       const double endSpeed=std::sqrt(square);
       add(r,"v_Ende",direction*endSpeed,"m/s");
       add(r,"t",distance==0?0:2*distance/(speed+endSpeed),"s");return true;
     }
     case CircleSpeed:case CircleOmega:case CircleFrequency:case CirclePeriod:case CircleRadius:case CircleForce:{
-      if(z[0]<=0||z[1]<=0||z[2]<=0)return fail(error,"Alle Kreisgroessen muessen als positive Betraege eingegeben werden.");
+      if(z[0]<=0||z[1]<=0||z[2]<=0)return fail(error,PHYSIK_NOTE(159, "Alle Kreisgroessen muessen als positive Betraege eingegeben werden."));
       double radius=z[0],omega=z[1],mass=z[2];
       if(k==CircleSpeed)omega=z[1]/radius;
       else if(k==CircleFrequency)omega=2*pi*z[1];
       else if(k==CirclePeriod)omega=2*pi/z[1];
       else if(k==CircleRadius)radius=z[0]/omega;
       else if(k==CircleForce){mass=z[0];radius=mass*z[1]*z[1]/z[2];omega=z[1]/radius;}
-      if(radius<=0||omega<=0)return fail(error,"Radius oder Winkelgeschwindigkeit ist nicht darstellbar.");
+      if(radius<=0||omega<=0)return fail(error,PHYSIK_NOTE(160, "Radius oder Winkelgeschwindigkeit ist nicht darstellbar."));
       circle(r,radius,omega,mass);return true;
     }
     case FlatCurve:
-      if(z[0]<=0||z[1]<0||z[2]<=0)return fail(error,"Radius und g > 0, Haftzahl >= 0 erforderlich.");
+      if(z[0]<=0||z[1]<0||z[2]<=0)return fail(error,PHYSIK_NOTE(161, "Radius und g > 0, Haftzahl >= 0 erforderlich."));
       add(r,"v_min",0,"m/s");add(r,"v_max",std::sqrt(z[1]*z[2]*z[0]),"m/s");add(r,"a_max",z[1]*z[2],"m/s^2");
-      r.note="Ebene Kurve; seitliche Haftreibung; keine gleichzeitige Brems-/Antriebskraft.";return true;
+      r.note=PHYSIK_NOTE(65, "Ebene Kurve; seitliche Haftreibung; keine gleichzeitige Brems-/Antriebskraft.");return true;
     case BankedCurve:{
-      if(z[0]<=0||z[1]<0||z[1]>=pi/2||z[2]<0||z[3]<=0)return fail(error,"Radius und g > 0; Haftzahl >= 0; 0 <= Ueberhoehung < 90 Grad erforderlich.");
+      if(z[0]<=0||z[1]<0||z[1]>=pi/2||z[2]<0||z[3]<=0)return fail(error,PHYSIK_NOTE(162, "Radius und g > 0; Haftzahl >= 0; 0 <= Ueberhoehung < 90 Grad erforderlich."));
       const double s=std::sin(z[1]),c=std::cos(z[1]),mu=z[2],rg=z[0]*z[3],denom=c-mu*s;
       add(r,"v_min",std::sqrt(rg*std::max(0.0,s-mu*c)/(c+mu*s)),"m/s");
       add(r,"v_ohne_Reibung",std::sqrt(rg*s/c),"m/s");add(r,"Endliche_Obergrenze",denom>0?1:0,"1");
@@ -542,17 +542,17 @@ bool solve(Kind k,const std::vector<double>& z,NativeResult& r,std::string& erro
     }
     case Carousel:{
       if(z[0]<0||z[1]<=0||z[2]<=0||z[2]>=pi/2||z[3]<=0||z[4]<=0)
-        return fail(error,"R >= 0; Laenge, Masse, g > 0; 0 < Fadenwinkel < 90 Grad erforderlich.");
+        return fail(error,PHYSIK_NOTE(163, "R >= 0; Laenge, Masse, g > 0; 0 < Fadenwinkel < 90 Grad erforderlich."));
       const double radius=z[0]+z[1]*std::sin(z[2]),omega=std::sqrt(z[4]*std::tan(z[2])/radius);
       circle(r,radius,omega,z[3]);add(r,"F_Seil",z[3]*z[4]/std::cos(z[2]),"N");
-      r.note="Kegelpendel: R=0; Karussell: R ist Radius der Aufhaengung. Winkel zur Senkrechten, stationaer und ohne Luftwiderstand.";return true;
+      r.note=PHYSIK_NOTE(66, "Kegelpendel: R=0; Karussell: R ist Radius der Aufhaengung. Winkel zur Senkrechten, stationaer und ohne Luftwiderstand.");return true;
     }
     case Loop:{
       const double mass=z[0],radius=z[1],height=z[2],v0=z[3],phi=z[4],g=z[5];
       if(mass<=0||radius<=0||height<0||v0<0||phi<0||phi>2*pi||g<=0)
-        return fail(error,"Masse, Radius, g > 0; Starthoehe und Starttempo >= 0; 0 <= Bahnwinkel <= 360 Grad erforderlich.");
+        return fail(error,PHYSIK_NOTE(164, "Masse, Radius, g > 0; Starthoehe und Starttempo >= 0; 0 <= Bahnwinkel <= 360 Grad erforderlich."));
       const double bottom=v0*v0+2*g*height,q=bottom/(g*radius);
-      if(!std::isfinite(q)||g*radius==0)return fail(error,"Loopingenergie liegt ausserhalb des darstellbaren Zahlenbereichs.");
+      if(!std::isfinite(q)||g*radius==0)return fail(error,PHYSIK_NOTE(165, "Loopingenergie liegt ausserhalb des darstellbaren Zahlenbereichs."));
       const bool full=q>=5;
       const double limit=full?2*pi:std::acos(q<2?1-q/2:(2-q)/3);
       add(r,"h_min_Start",std::max(0.0,2.5*radius-v0*v0/(2*g)),"m");
@@ -567,7 +567,7 @@ bool solve(Kind k,const std::vector<double>& z,NativeResult& r,std::string& erro
       Plot plot{"Erste zusammenhaengende Kontaktfahrt","phi","rad","v","m/s",{},{},true};
       for(unsigned i=0;i<=64;++i){const double angle=limit*(i/64.0);plot.points.emplace_back(angle,std::sqrt(std::max(0.0,bottom-2*g*radius*(1-std::cos(angle)))));}
       r.plots.push_back(std::move(plot));
-      r.note="Reibungsfreie Innenbahn, keine Zwangsfuehrung: N >= 0. Startenergie m*g*h0+m*v0^2/2; Fahrt vom Tiefpunkt aufwaerts.";
+      r.note=PHYSIK_NOTE(67, "Reibungsfreie Innenbahn, keine Zwangsfuehrung: N >= 0. Startenergie m*g*h0+m*v0^2/2; Fahrt vom Tiefpunkt aufwaerts.");
       if(!full)r.note+=q<2?" Energie reicht nur bis zum Umkehrpunkt; phi_Grenze ist dieser Punkt.":
         " Kontaktverlust bei phi_Grenze; danach keine Fortsetzung auf der Kreisbahn.";
       return true;
@@ -595,19 +595,19 @@ bool mechanicsCalculate(const std::string& id,const std::vector<double>& values,
   unsigned index=0;
   while(index<KindCount&&id!=specs[index].id)++index;
   if(index==KindCount)return fail(error,"Unbekannte Mechanik-ID.");
-  for(double v:values)if(!std::isfinite(v))return fail(error,"Alle Eingaben muessen endlich sein.");
+  for(double v:values)if(!std::isfinite(v))return fail(error,PHYSIK_NOTE(166, "Alle Eingaben muessen endlich sein."));
   const Kind k=static_cast<Kind>(index);
   std::size_t arity=specs[index].arity;
   if(k==Encounter||k==Passing||k==VectorSum){
     const unsigned maximum=k==VectorSum?40:2;
     if(values.empty()||values[0]<1||values[0]>maximum||std::floor(values[0])!=values[0])
-      return fail(error,"Anzahl muss ganzzahlig sein und innerhalb der Maskengrenzen liegen.");
+      return fail(error,PHYSIK_NOTE(167, "Anzahl muss ganzzahlig sein und innerhalb der Maskengrenzen liegen."));
     arity+=static_cast<unsigned>(values[0])*(k==VectorSum?2:4);
   }
-  if(values.size()!=arity)return fail(error,"Falsche Anzahl Eingaben fuer diese Mechanikmaske.");
+  if(values.size()!=arity)return fail(error,PHYSIK_NOTE(168, "Falsche Anzahl Eingaben fuer diese Mechanikmaske."));
   NativeResult candidate;
   if(!solve(k,values,candidate,error))return false;
-  if(!validResult(candidate))return fail(error,"Ergebnis liegt ausserhalb des endlichen Zahlenbereichs.");
+  if(!validResult(candidate))return fail(error,PHYSIK_NOTE(169, "Ergebnis liegt ausserhalb des endlichen Zahlenbereichs."));
   result=std::move(candidate);return true;
 }
 }

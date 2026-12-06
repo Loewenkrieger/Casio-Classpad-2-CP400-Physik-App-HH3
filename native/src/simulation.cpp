@@ -20,7 +20,7 @@ struct Run {
 struct Budget { unsigned steps=0; std::string error; };
 
 bool finite(State y){return std::isfinite(y.x)&&std::isfinite(y.v)&&std::isfinite(y.w);}
-bool fail(Budget& b,const char* text){b.error=text;return false;}
+bool fail(Budget& b,const std::string& text){b.error=text;return false;}
 State plus(State y,State k,double h){return {y.x+h*k.x,y.v+h*k.v,y.w+h*k.w};}
 State derivative(const Model& m,State y){
   if(m.kind==RL)return {m.a-m.b*y.x,0,0};
@@ -29,7 +29,7 @@ State derivative(const Model& m,State y){
   return {y.v,m.a-drag,drag*y.v};
 }
 bool step(const Model& m,State y,double h,State& next,Budget& b){
-  if(b.steps>=stepLimit)return fail(b,"Mehr als 50000 RK4-Schritte; dt erhoehen oder Zeitraum/Intervall verkleinern");
+  if(b.steps>=stepLimit)return fail(b,PHYSIK_NOTE(258, "Mehr als 50000 RK4-Schritte; dt erhoehen oder Zeitraum/Intervall verkleinern"));
   ++b.steps;
   const State k1=derivative(m,y),y2=plus(y,k1,h/2);
   const State k2=derivative(m,y2),y3=plus(y,k2,h/2);
@@ -39,7 +39,7 @@ bool step(const Model& m,State y,double h,State& next,Budget& b){
         y.v+h*(k1.v+2*k2.v+2*k3.v+k4.v)/6,
         y.w+h*(k1.w+2*k2.w+2*k3.w+k4.w)/6};
   if(!finite(k1)||!finite(k2)||!finite(k3)||!finite(k4)||!finite(next))
-    return fail(b,"Zahlenbereich im RK4-Modell ueberschritten");
+    return fail(b,PHYSIK_NOTE(259, "Zahlenbereich im RK4-Modell ueberschritten"));
   return true;
 }
 
@@ -86,7 +86,7 @@ bool run(Model m,State y,double horizon,double dt,double probe,bool capture,Run&
   double t=0;
   while(t<horizon&&!r.stopped){
     double remaining=std::min(dt,horizon-t);
-    if(!(t+remaining>t))return fail(b,"dt ist im Zahlenbereich zu klein");
+    if(!(t+remaining>t))return fail(b,PHYSIK_NOTE(260, "dt ist im Zahlenbereich zu klein"));
     // A spring step has at most two smooth pieces, separated by release.
     do {
       State next;
@@ -127,7 +127,7 @@ bool run(Model m,State y,double horizon,double dt,double probe,bool capture,Run&
         }
       }
       if(m.kind!=RL&&(next.v<0||next.x<y.x||next.w<y.w))
-        return fail(b,"Schrittweite ungeeignet: unphysikalische Umkehr; dt verkleinern");
+        return fail(b,PHYSIK_NOTE(261, "Schrittweite ungeeignet: unphysikalische Umkehr; dt verkleinern"));
       r.peak=std::max(r.peak,next.v);
       t+=h;y=next;
       if(stop){r.stopped=true;remaining=0;}
@@ -175,7 +175,7 @@ Plot plot(const char* title,const char* x,const char* xu,const char* y,const cha
 bool positive(double x){return x>0&&std::isfinite(x);}
 bool timeDomain(double t,double dt,Budget& b){
   if(!positive(t)||!positive(dt)||dt>t||!(dt/2>0))
-    return fail(b,"Zeitraum und dt muessen positiv und darstellbar sein: dt <= t");
+    return fail(b,PHYSIK_NOTE(262, "Zeitraum und dt muessen positiv und darstellbar sein: dt <= t"));
   return true;
 }
 bool modelDomain(const Model& m,State y,double dt,Budget& b){
@@ -184,28 +184,28 @@ bool modelDomain(const Model& m,State y,double dt,Budget& b){
   if(m.kind==Fall)rate=std::max(std::sqrt(m.a*m.b),m.b*y.v);
   if(!finite(y)||!std::isfinite(m.a)||!std::isfinite(m.b)||!std::isfinite(rate)||
      !std::isfinite(rate*dt)||rate*dt>(m.kind==RL?2:1))
-    return fail(b,"Modellparameter oder dt ausserhalb des stabilen Zahlenbereichs; dt verkleinern");
+    return fail(b,PHYSIK_NOTE(263, "Modellparameter oder dt ausserhalb des stabilen Zahlenbereichs; dt verkleinern"));
   if(m.kind==Fall&&m.b>0&&!positive(std::sqrt(m.a/m.b)))
-    return fail(b,"Grenzgeschwindigkeit ausserhalb des Zahlenbereichs");
+    return fail(b,PHYSIK_NOTE(264, "Grenzgeschwindigkeit ausserhalb des Zahlenbereichs"));
   return true;
 }
 
 bool springModel(const std::vector<double>& v,double friction,Model& m,State& y,Budget& b){
   if(!positive(v[0])||!positive(v[1])||v[2]<0||friction<0||v[4]<0||v[5]<0)
-    return fail(b,"Wagen: m und D positiv; Spannung, Reibung, s0 und v0 nicht negativ");
+    return fail(b,PHYSIK_NOTE(265, "Wagen: m und D positiv; Spannung, Reibung, s0 und v0 nicht negativ"));
   m={Spring,v[1]/v[0],friction/v[0],v[2]};y={v[4],v[5],0};
   if(!(m.a>0)||(friction>0&&!(m.b>0))||
      (v[2]>v[4]&&!(m.a*(v[2]-v[4])>0)))
-    return fail(b,"Wagenkoeffizienten ausserhalb des Zahlenbereichs");
+    return fail(b,PHYSIK_NOTE(266, "Wagenkoeffizienten ausserhalb des Zahlenbereichs"));
   return timeDomain(v[6],v[7],b)&&modelDomain(m,y,v[7],b);
 }
 bool fallModel(const std::vector<double>& v,Model& m,State& y,Budget& b){
   if(!positive(v[0])||v[1]<0||v[2]<0||v[3]<0||!positive(v[4])||
      v[5]<0||v[5]>=v[4]||v[6]<0||!positive(v[7])||v[10]<v[5]||v[10]>v[4])
-    return fail(b,"Fall: m,g,h positiv; A,rho,cW,v0 >= 0; 0 <= s0 < h; Messweg zwischen s0 und h");
+    return fail(b,PHYSIK_NOTE(267, "Fall: m,g,h positiv; A,rho,cW,v0 >= 0; 0 <= s0 < h; Messweg zwischen s0 und h"));
   m={Fall,v[7],(.5*v[2]*v[3]*v[1])/v[0],v[4]};y={v[5],v[6],0};
   if(v[1]>0&&v[2]>0&&v[3]>0&&!(m.b>0))
-    return fail(b,"Luftwiderstandskoeffizient ausserhalb des Zahlenbereichs");
+    return fail(b,PHYSIK_NOTE(268, "Luftwiderstandskoeffizient ausserhalb des Zahlenbereichs"));
   return timeDomain(v[8],v[9],b)&&modelDomain(m,y,v[9],b);
 }
 double rlExact(double u,double resistance,double l,double initial,double t){
@@ -214,9 +214,9 @@ double rlExact(double u,double resistance,double l,double initial,double t){
 }
 
 bool rlResult(const std::vector<double>& v,NativeResult& out,double& worst,Budget& b){
-  if(!positive(v[1])||!positive(v[2]))return fail(b,"Spule: R und L muessen positiv sein");
+  if(!positive(v[1])||!positive(v[2]))return fail(b,PHYSIK_NOTE(269, "Spule: R und L muessen positiv sein"));
   const Model m={RL,v[0]/v[2],v[1]/v[2],0};const State initial={v[3],0,0};
-  if(!(m.b>0)||(v[0]!=0&&m.a==0))return fail(b,"Spulenkoeffizienten ausserhalb des Zahlenbereichs");
+  if(!(m.b>0)||(v[0]!=0&&m.a==0))return fail(b,PHYSIK_NOTE(270, "Spulenkoeffizienten ausserhalb des Zahlenbereichs"));
   if(!timeDomain(v[4],v[5],b)||!modelDomain(m,initial,v[5],b))return false;
   Run a,z;
   if(!pairRun(m,initial,v[4],v[5],0,a,z,worst,b))return false;
@@ -230,7 +230,7 @@ bool rlResult(const std::vector<double>& v,NativeResult& out,double& worst,Budge
   out.plots.push_back(std::move(p));
   value(out,"I(t Ende)",a.end.x,"A");value(out,"tau",tau,"s");value(out,"I unendlich",steady,"A");
   value(out,"t99 Restfehler",v[3]==steady?0:tau*std::log(100.0),"s");
-  out.note+="RK4; Modellkurve analytisch. t99: Restabstand zum Endstrom <= 1% des Anfangsabstands, nicht exakt stationaer. ";
+  out.note+=PHYSIK_NOTE(271, "RK4; Modellkurve analytisch. t99: Restabstand zum Endstrom <= 1% des Anfangsabstands, nicht exakt stationaer. ");
   return true;
 }
 bool springResult(const std::vector<double>& v,NativeResult& out,double& worst,Budget& b,const std::string& suffix=""){
@@ -251,9 +251,9 @@ bool springResult(const std::vector<double>& v,NativeResult& out,double& worst,B
   value(out,"Energierest"+suffix,balance,"J");
   worst=std::max(worst,std::abs(balance)/std::max(1e-12,energy));
   if(a.hasRelease){value(out,"t Feder frei"+suffix,a.releaseTime,"s");value(out,"v Feder frei"+suffix,a.releaseSpeed,"m/s");}
-  if(a.stopped)out.note+="Erster Stillstand lokalisiert; keine kuenstliche Rueckwaertsbewegung. ";
-  else out.note+="Zeithorizont erreicht, noch kein Stillstand (bei FR=0 ggf. dauerhaftes Rollen). ";
-  if(a.stopped&&a.t==0)out.note+="Anfangskraft <= Reibung: Wagen bleibt in Ruhe. ";
+  if(a.stopped)out.note+=PHYSIK_NOTE(272, "Erster Stillstand lokalisiert; keine kuenstliche Rueckwaertsbewegung. ");
+  else out.note+=PHYSIK_NOTE(273, "Zeithorizont erreicht, noch kein Stillstand (bei FR=0 ggf. dauerhaftes Rollen). ");
+  if(a.stopped&&a.t==0)out.note+=PHYSIK_NOTE(274, "Anfangskraft <= Reibung: Wagen bleibt in Ruhe. ");
   return true;
 }
 bool fallResult(const std::vector<double>& v,NativeResult& out,double& worst,Budget& b){
@@ -278,14 +278,14 @@ bool fallResult(const std::vector<double>& v,NativeResult& out,double& worst,Bud
   if(a.hasProbe){
     value(out,"Messweg",v[10],"m");value(out,"WR am Messweg",v[0]*a.probe.w,"J");
     value(out,"WR / mgh am Messweg",100*a.probe.w/v[7]/v[4],"%");
-  }else out.note+="Messweg im Zeithorizont nicht erreicht. ";
+  }else out.note+=PHYSIK_NOTE(275, "Messweg im Zeithorizont nicht erreicht. ");
   if(m.b>0){
     value(out,"Grenzgeschwindigkeit",std::sqrt(m.a/m.b),"m/s");
     if(a.has99){value(out,"t99 Geschwindigkeit",a.t99,"s");value(out,"s99 Geschwindigkeit",a.s99,"m");}
-    else out.note+="99%-Geschwindigkeitskriterium vor Ende nicht erreicht. ";
-  }else out.note+="Ohne Luftwiderstand keine endliche Grenzgeschwindigkeit. ";
-  out.note+="Fallrichtung positiv; WR ist dissipierte Arbeit ab Start. 99% bedeutet |v-vGrenz| <= 0.01*vGrenz, F netto ist nicht exakt null. ";
-  if(!a.stopped)out.note+="Boden im Zeithorizont nicht erreicht. ";
+    else out.note+=PHYSIK_NOTE(276, "99%-Geschwindigkeitskriterium vor Ende nicht erreicht. ");
+  }else out.note+=PHYSIK_NOTE(277, "Ohne Luftwiderstand keine endliche Grenzgeschwindigkeit. ");
+  out.note+=PHYSIK_NOTE(278, "Fallrichtung positiv; WR ist dissipierte Arbeit ab Start. 99% bedeutet |v-vGrenz| <= 0.01*vGrenz, F netto ist nicht exakt null. ");
+  if(!a.stopped)out.note+=PHYSIK_NOTE(279, "Boden im Zeithorizont nicht erreicht. ");
   return true;
 }
 
@@ -307,13 +307,13 @@ bool bounded(double lo,double hi,double target,bool increasing,unsigned iteratio
   if(!f(lo,a)||!f(hi,z))return false;
   if(!std::isfinite(a)||!std::isfinite(z)||a==z||
      (increasing?!(a<z):!(a>z))||target<std::min(a,z)||target>std::max(a,z))
-    return fail(b,"Messwert nicht eindeutig im monotonen Suchintervall eingeschlossen");
+    return fail(b,PHYSIK_NOTE(280, "Messwert nicht eindeutig im monotonen Suchintervall eingeschlossen"));
   if(target==a){solution=lo;return true;}if(target==z){solution=hi;return true;}
   for(unsigned i=0;i<iterations;++i){
     solution=lo+(hi-lo)/2;
     double y=0;
     if(!f(solution,y))return false;
-    if(!std::isfinite(y))return fail(b,"Suchmodell ausserhalb des Zahlenbereichs");
+    if(!std::isfinite(y))return fail(b,PHYSIK_NOTE(281, "Suchmodell ausserhalb des Zahlenbereichs"));
     if((y<target)==increasing)lo=solution;else hi=solution;
   }
   solution=lo+(hi-lo)/2;return true;
@@ -321,7 +321,7 @@ bool bounded(double lo,double hi,double target,bool increasing,unsigned iteratio
 bool inverseRL(const std::vector<double>& v,NativeResult& out,double& worst,Budget& b){
   if(!positive(v[0])||!positive(v[1])||v[2]<0||!positive(v[3])||!positive(v[4])||
      !positive(v[5])||!(v[6]>v[5])||v[3]>v[7]||!timeDomain(v[7],v[8],b))
-    return fail(b,"R-Suche: U,L,t,I und positive R-Grenzen pruefen; Messzeit <= Zeithorizont");
+    return fail(b,PHYSIK_NOTE(282, "R-Suche: U,L,t,I und positive R-Grenzen pruefen; Messzeit <= Zeithorizont"));
   double r=0;
   if(!bounded(v[5],v[6],v[4],false,48,[&](double x,double& y){
       y=rlExact(v[0],x,v[1],v[2],v[3]);return true;
@@ -332,12 +332,12 @@ bool inverseRL(const std::vector<double>& v,NativeResult& out,double& worst,Budg
   compare(check.end.x,v[4],worst);
   value(out,"R aus Messwert",r,"Ohm");value(out,"I am Messzeitpunkt",check.end.x,"A");
   out.plots.front().model={{v[3],v[4]}};
-  out.note+="R positiv, begrenzte monotone Suche am exakten RL-Modell; Messwert mit RK4 geprueft. ";
+  out.note+=PHYSIK_NOTE(283, "R positiv, begrenzte monotone Suche am exakten RL-Modell; Messwert mit RK4 geprueft. ");
   return true;
 }
 bool inverseSpring(const std::vector<double>& v,NativeResult& out,double& worst,Budget& b){
   if(!positive(v[6])||!(v[7]>v[6])||!(v[5]>v[3]))
-    return fail(b,"Reibungssuche: positive geordnete FR-Grenzen und Zielweg > s0 erforderlich");
+    return fail(b,PHYSIK_NOTE(284, "Reibungssuche: positive geordnete FR-Grenzen und Zielweg > s0 erforderlich"));
   const std::vector<double> base={v[0],v[1],v[2],v[6],v[3],v[4],v[8],v[9]};
   Model m={Spring,0,0,0};State y;
   if(!springModel(base,v[6],m,y,b))return false;
@@ -347,15 +347,15 @@ bool inverseSpring(const std::vector<double>& v,NativeResult& out,double& worst,
     },friction,b))return false;
   if(!springResult({v[0],v[1],v[2],friction,v[3],v[4],v[8],v[9]},out,worst,b))return false;
   // The public inverse must not claim a stop that lies beyond the horizon.
-  if(out.values[5].value!=1)return fail(b,"Zielstillstand liegt ausserhalb des Zeithorizonts");
+  if(out.values[5].value!=1)return fail(b,PHYSIK_NOTE(285, "Zielstillstand liegt ausserhalb des Zeithorizonts"));
   compare(out.values[1].value,v[5],worst);
   value(out,"FR aus Zielstillstand",friction,"N");value(out,"Zielstillstand",v[5],"m");
-  out.note+="Begrenzte monotone Suche mit Energiebilanz, Stillstand durch RK4 geprueft. ";
+  out.note+=PHYSIK_NOTE(286, "Begrenzte monotone Suche mit Energiebilanz, Stillstand durch RK4 geprueft. ");
   return true;
 }
 bool inverseFall(const std::vector<double>& v,NativeResult& out,double& worst,Budget& b){
   if(!positive(v[1])||!positive(v[2])||!positive(v[7])||v[8]<0||!(v[9]>v[8])||v[7]>v[10])
-    return fail(b,"cW-Suche: A,rho und Messzeit positiv; 0 <= cW min < max; Messzeit <= Zeithorizont");
+    return fail(b,PHYSIK_NOTE(287, "cW-Suche: A,rho und Messzeit positiv; 0 <= cW min < max; Messzeit <= Zeithorizont"));
   std::vector<double> base={v[0],v[1],v[2],v[8],v[3],v[4],v[5],v[6],v[10],v[11],v[12]};
   Model m={Fall,0,0,0};State y;
   if(!fallModel(base,m,y,b))return false;
@@ -365,7 +365,7 @@ bool inverseFall(const std::vector<double>& v,NativeResult& out,double& worst,Bu
       if(!fallModel(base,m,y,b))return false;
       Run trial;
       if(!run(m,y,v[10],v[11],v[12],false,trial,b))return false;
-      if(!trial.stopped)return fail(b,"Suchintervall erreicht den Boden nicht im Zeithorizont");
+      if(!trial.stopped)return fail(b,PHYSIK_NOTE(288, "Suchintervall erreicht den Boden nicht im Zeithorizont"));
       t=trial.t;return true;
     },cw,b))return false;
   base[3]=cw;
@@ -373,10 +373,10 @@ bool inverseFall(const std::vector<double>& v,NativeResult& out,double& worst,Bu
   // Fallzeit only exists for a localized ground event.
   bool found=false;
   for(const auto& x:out.values)if(x.name=="Fallzeit"){compare(x.value,v[7],worst);found=true;}
-  if(!found)return fail(b,"Gefundener cW-Wert erreicht den Boden nicht");
+  if(!found)return fail(b,PHYSIK_NOTE(289, "Gefundener cW-Wert erreicht den Boden nicht"));
   value(out,"cW aus Fallzeit",cw,"");value(out,"Gemessene Fallzeit",v[7],"s");
   out.plots.back().model={{v[7],v[3]}};
-  out.note+="cW aus begrenzter monotoner RK4-Suche; Fallzeit und dt/2 geprueft. ";
+  out.note+=PHYSIK_NOTE(290, "cW aus begrenzter monotoner RK4-Suche; Fallzeit und dt/2 geprueft. ");
   return true;
 }
 int operation(const std::string& id){
@@ -445,12 +445,12 @@ bool simulationCalculate(const std::string& id,const std::vector<double>& v,Nati
   size_t expected=arity[op];
   if(op==3){
     if(v.empty()||!std::isfinite(v[0])||v[0]!=std::floor(v[0])||v[0]<1||v[0]>4){
-      error="Anzahl Reibungskraefte muss ganzzahlig zwischen 1 und 4 liegen";return false;
+      error=PHYSIK_NOTE(74, "Anzahl Reibungskraefte muss ganzzahlig zwischen 1 und 4 liegen");return false;
     }
     expected+=static_cast<unsigned>(v[0]);
   }
-  if(v.size()!=expected){error="Falsche Anzahl Simulationseingaben";return false;}
-  for(double x:v)if(!std::isfinite(x)){error="Simulation benoetigt endliche Eingaben";return false;}
+  if(v.size()!=expected){error=PHYSIK_NOTE(75, "Falsche Anzahl Simulationseingaben");return false;}
+  for(double x:v)if(!std::isfinite(x)){error=PHYSIK_NOTE(76, "Simulation benoetigt endliche Eingaben");return false;}
   NativeResult out;Budget b;double worst=0;bool ok=false;
   switch(op){
     case 0:ok=rlResult(v,out,worst,b);break;
@@ -467,9 +467,9 @@ bool simulationCalculate(const std::string& id,const std::vector<double>& v,Nati
   }
   if(!ok){error=b.error.empty()?"Simulation nicht moeglich":b.error;return false;}
   value(out,"Abweichung dt/2 maximal",100*worst,"%");value(out,"RK4-Schritte gesamt",b.steps,"");
-  if(worst>tolerance)out.note+="WARNUNG: Abweichung > 0.1% (dt/2, Modell- oder Energiekontrolle); dt verkleinern. ";
-  else out.note+="dt/2-, Modell- und Energiekontrolle <= 0.1%. ";
-  if(!finish(out)){error="Simulationsergebnis ausserhalb des Zahlenbereichs";return false;}
+  if(worst>tolerance)out.note+=PHYSIK_NOTE(291, "WARNUNG: Abweichung > 0.1% (dt/2, Modell- oder Energiekontrolle); dt verkleinern. ");
+  else out.note+=PHYSIK_NOTE(292, "dt/2-, Modell- und Energiekontrolle <= 0.1%. ");
+  if(!finish(out)){error=PHYSIK_NOTE(77, "Simulationsergebnis ausserhalb des Zahlenbereichs");return false;}
   result=std::move(out);return true;
 }
 }

@@ -20,8 +20,8 @@ int openFile(const char* path,int flags){
   if(failOpen)return FILE_ENOENT;
   std::string file=path;
   // The launcher supplies one leading separator, not the SDK example's two.
-  if(file.rfind("\\\\fls0\\",0)==0){if(!legacyOnly)return FILE_ENOPATH;file="../"+file.substr(7);}
-  else if(file.rfind("\\fls0\\",0)==0){if(legacyOnly)return FILE_ENOPATH;file="../"+file.substr(6);}
+  if(file.rfind("\\\\fls0\\",0)==0){if(!legacyOnly)return FILE_ENOPATH;file="build/package/"+file.substr(7);}
+  else if(file.rfind("\\fls0\\",0)==0){if(legacyOnly)return FILE_ENOPATH;file="build/package/"+file.substr(6);}
   auto* handle=std::fopen(file.c_str(),"rb");if(!handle)return -1;
   const int id=nextHandle++;handles[id]=handle;++opened;return id;
 }

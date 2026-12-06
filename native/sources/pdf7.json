@@ -1,0 +1,814 @@
+{
+  "version": 7,
+  "quantities": {
+    "m_eq": "m_eq - Energieaequivalente Photonenmasse",
+    "L_Bohr": "L_Bohr - Bohrscher Bahndrehimpuls",
+    "v_Bohr": "v_Bohr - Geschwindigkeit im Bohr-Modell",
+    "E_Coul": "E_Coul - Coulomb-Potenzialenergie",
+    "E_kin_Bohr": "E_kin,Bohr - Kinetische Bohr-Energie",
+    "E_Bohr": "E_Bohr - Gesamte Bohr-Bindungsenergie",
+    "E_kin_before": "E_kin,vor - Elektronenenergie vor Stoss",
+    "E_kin_after": "E_kin,nach - Elektronenenergie nach Stoss",
+    "E_min_anreg": "E_min - Anregungsschwelle",
+    "L_laser": "L_Laser - Resonatorlaenge",
+    "E_pulse": "E_Puls - Lichtpulsenergie",
+    "psi": "psi - Wellenfunktion und Superposition",
+    "norm": "Norm - Normierungsbedingung"
+  },
+  "cards": [
+    {
+      "id": "pdf7_meq",
+      "title": "Photon: Energieaequivalent der Masse",
+      "formula": "m_eq=E_ph/c^2=h*f/c^2",
+      "units": "m_eq [kg], E_ph [J], f [Hz]",
+      "note": "Keine Ruhemasse! Ein Photon hat m0=0. m_eq ist nur das Energieaequivalent E/c^2 und darf nicht in E_kin=m*v^2/2 oder lambda=h/(m*v) eingesetzt werden.",
+      "topics": [
+        "11"
+      ],
+      "group": "photons",
+      "targets": [
+        "m_eq"
+      ],
+      "calculator": "Q7_MEQ"
+    },
+    {
+      "id": "pdf7_pe",
+      "title": "Elektron: Impuls aus Beschleunigungsspannung",
+      "formula": "p=sqrt(2*m_e*e*U_B)",
+      "units": "p [kg*m/s], U_B [V]",
+      "note": "Aus Ruhe, Spannungsbetrag U_B>=0, nichtrelativistische Naeherung. Bei v>=0.1*c relativistische Rechnung verwenden.",
+      "topics": [
+        "06",
+        "11"
+      ],
+      "group": "matter",
+      "targets": [
+        "p"
+      ],
+      "calculator": "Q7_PE"
+    },
+    {
+      "id": "pdf7_geometry",
+      "title": "Beugungsring: Winkel aus Radius und Abstand",
+      "formula": "tan(2*theta)=R/D; theta=atan(R/D)/2",
+      "units": "R,D [m], theta [Grad]",
+      "note": "Ebener Schirm vor der Probe, R>=0, D>0. theta ist Glanzwinkel, nicht Streuwinkel 2*theta. Radius ist halber Ringdurchmesser; kugelige Schirme brauchen andere Geometrie.",
+      "topics": [
+        "10",
+        "11"
+      ],
+      "group": "diffraction",
+      "targets": [
+        "theta"
+      ],
+      "calculator": "Q7_ANGLE"
+    },
+    {
+      "id": "pdf7_superposition",
+      "title": "Superposition von Wahrscheinlichkeitsamplituden",
+      "formula": "psi=psi_a+psi_b; rho=abs(psi_a+psi_b)^2",
+      "units": "In 1D: psi [1/sqrt(m)], rho [1/m]",
+      "note": "Kohaerente Alternativen desselben Systems. Komplexe Amplituden und relative Phase beachten. Die Summe muss gegebenenfalls normiert werden; rho ist nicht einfach rho_a+rho_b. Keine eindeutige Rekonstruktion von psi aus rho.",
+      "topics": [
+        "11"
+      ],
+      "group": "quantum",
+      "targets": [
+        "psi",
+        "rho_probability"
+      ],
+      "kind": "relation"
+    },
+    {
+      "id": "pdf7_sigv",
+      "title": "Impuls- und Geschwindigkeitsunschaerfe",
+      "formula": "sigma_v=sigma_p/m; sigma_p=m*sigma_v",
+      "units": "sigma_p [kg*m/s], sigma_v [m/s], m [kg]",
+      "note": "Standardabweichungen derselben Komponente, konstante positive Masse, nichtrelativistisch. Nicht mit Spaltbreite, FWHM oder Streifenabstand gleichsetzen.",
+      "topics": [
+        "11"
+      ],
+      "group": "uncertainty",
+      "targets": [
+        "sigma_v",
+        "sigma_p"
+      ],
+      "calculator": "Q7_SIGV"
+    },
+    {
+      "id": "pdf7_count",
+      "title": "Photonenzahl direkt aus P, t und lambda",
+      "formula": "N=P*t*lambda/(h*c)",
+      "units": "P [W], t [s], lambda [m], N [1]",
+      "note": "Monochromatisches Licht im Vakuum; konstante oder ueber genau t gemittelte Lichtleistung. N ist eine mittlere Photonenzahl.",
+      "topics": [
+        "11"
+      ],
+      "group": "photons",
+      "targets": [
+        "N_ph"
+      ],
+      "calculator": "Q7_N"
+    },
+    {
+      "id": "pdf7_angular",
+      "title": "Bohr: Drehimpuls-Quantenbedingung",
+      "formula": "m_e*v*r=n*h/(2*pi); L_Bohr=n*hbar",
+      "units": "L_Bohr [J*s], v [m/s], r [m], n [1]",
+      "note": "Historisches Bohr-Modell fuer Wasserstoff, n positive ganze Zahl. Keine reale Elektronenbahn und nicht die allgemeine quantenmechanische Drehimpulsformel sqrt(l*(l+1))*hbar.",
+      "topics": [
+        "12",
+        "11"
+      ],
+      "group": "atom",
+      "targets": [
+        "L_Bohr"
+      ],
+      "calculator": "Q7_L"
+    },
+    {
+      "id": "pdf7_balance",
+      "title": "Bohr: Coulombkraft liefert Radialkraft",
+      "formula": "e^2/(4*pi*epsilon0*r^2)=m_e*v^2/r; v=sqrt(e^2/(4*pi*epsilon0*m_e*r))",
+      "units": "r [m], v [m/s]",
+      "note": "Wasserstoff, kreisfoermige Bohr-Modellbahn, r>0, nichtrelativistisch. Erst mit der Quantenbedingung entstehen erlaubte Radien; nicht auf beliebige Orbitale oder Mehrelektronenatome uebertragen.",
+      "topics": [
+        "12",
+        "11"
+      ],
+      "group": "atom",
+      "targets": [
+        "v_Bohr"
+      ],
+      "calculator": "Q7_BOHR_V"
+    },
+    {
+      "id": "pdf7_rydberg",
+      "title": "Rydberg: Uebergangsfrequenz",
+      "formula": "f=c*R_inf*(1/n_f^2-1/n_i^2); n_i>n_f>=1",
+      "units": "f [Hz], R_inf [1/m]",
+      "note": "Wasserstoffnaeherung mit unendlich schwerem Kern, R_inf=1.0973731568157e7 1/m, f_R=c*R_inf. Endliche Kernmasse und Feinstruktur verschieben reale Linien. Nicht mit dem gerundeten Schulwert 13.6 eV als exakt gleich behandeln.",
+      "topics": [
+        "12",
+        "11"
+      ],
+      "group": "spectra",
+      "targets": [
+        "f"
+      ],
+      "calculator": "Q7_RYDF"
+    },
+    {
+      "id": "pdf7_after",
+      "title": "Anregungsstoss: verbleibende Elektronenenergie",
+      "formula": "E_kin,nach=E_kin,vor-Delta_E",
+      "units": "E_kin,vor, E_kin,nach, Delta_E [J]",
+      "note": "Ein erlaubter inelastischer Anregungsstoss, Rueckstoss des schweren Atoms vernachlaessigt. E_kin,vor>=Delta_E>=0; sonst findet diese Anregung nicht statt. Keine negative Restenergie ausgeben.",
+      "topics": [
+        "12"
+      ],
+      "group": "excitation",
+      "targets": [
+        "E_kin_after",
+        "E_kin_before"
+      ],
+      "calculator": "Q7_AFTER"
+    },
+    {
+      "id": "pdf7_absorption",
+      "title": "Resonante Photonenabsorption",
+      "formula": "E_ph=Delta_E=E_oben-E_unten; f=Delta_E/h",
+      "units": "E_ph,Delta_E,E_oben,E_unten [J], f [Hz]",
+      "note": "Dasselbe Niveaupaar, E_oben>E_unten; erlaubter resonanter Uebergang. Ein beliebig energiereicheres Photon erfuellt nicht automatisch die Bedingung eines gebunden-gebundenen Uebergangs.",
+      "topics": [
+        "12",
+        "11"
+      ],
+      "group": "spectra",
+      "targets": [
+        "E_ph",
+        "Delta_E",
+        "f"
+      ],
+      "kind": "relation",
+      "calculator": "Q_LEVEL_F"
+    },
+    {
+      "id": "pdf7_threshold",
+      "title": "Elektronenstoss: Anregungsbedingung",
+      "formula": "E_kin>=Delta_E; E_kin,min=Delta_E",
+      "units": "E_kin,Delta_E [J]",
+      "note": "Notwendige energetische Bedingung fuer einen erlaubten Anregungsstoss ohne wesentlichen Rueckstoss. Die Ungleichung bestimmt NICHT die tatsaechliche Elektronenenergie. Mindestenergie und beliebige Energie getrennt halten.",
+      "topics": [
+        "12"
+      ],
+      "group": "excitation",
+      "targets": [
+        "E_min_anreg"
+      ],
+      "kind": "relation",
+      "calculator": "Q7_MIN"
+    },
+    {
+      "id": "pdf7_norm",
+      "title": "Normierung im unendlichen Potenzialtopf",
+      "formula": "Integral_0^a abs(psi_n(x))^2 dx=1; psi_n=sqrt(2/a)*sin(n*pi*x/a)",
+      "units": "a,x [m], psi [1/sqrt(m)], Integral [1]",
+      "note": "Unendlicher 1D-Topf, n>=1 ganzzahlig, ausserhalb psi=0. Die Normierungsbedingung allein bestimmt keine eindeutige Wellenfunktion und liefert keine beliebige Ortswahrscheinlichkeit.",
+      "topics": [
+        "12",
+        "11"
+      ],
+      "group": "well",
+      "targets": [
+        "norm",
+        "psi_n"
+      ],
+      "kind": "relation"
+    },
+    {
+      "id": "pdf7_coulomb",
+      "title": "Bohr: Coulomb-Potenzialenergie",
+      "formula": "E_pot,C=-e^2/(4*pi*epsilon0*r)",
+      "units": "E_pot,C [J], r [m]",
+      "note": "Elektron-Proton-System, Energie-Nullpunkt bei unendlichem Abstand, r>0. Negatives Vorzeichen bedeutet Bindung. Nicht mit positiver Lageenergie m*g*h oder Kondensatorenergie verwechseln.",
+      "topics": [
+        "12",
+        "11"
+      ],
+      "group": "atom",
+      "targets": [
+        "E_Coul"
+      ],
+      "calculator": "Q7_COUL_EP"
+    },
+    {
+      "id": "pdf7_virial",
+      "title": "Bohr: kinetische und potenzielle Energie",
+      "formula": "E_pot,C=-2*E_kin,Bohr; E_kin,Bohr=-E_pot,C/2",
+      "units": "E_pot,C, E_kin,Bohr [J]",
+      "note": "Gebundene Coulomb-Kreisbahn im Bohr-Modell. Quantenmechanisch gilt die entsprechende Relation fuer Erwartungswerte stationaerer Coulombzustaende, nicht fuer beliebige momentane Energien.",
+      "topics": [
+        "12",
+        "11"
+      ],
+      "group": "atom",
+      "targets": [
+        "E_kin_Bohr",
+        "E_Coul"
+      ],
+      "calculator": "Q7_BOUND_K"
+    },
+    {
+      "id": "pdf7_total",
+      "title": "Bohr: negative Gesamtenergie",
+      "formula": "E_Bohr=E_pot,C+E_kin,Bohr=E_pot,C/2=-E_kin,Bohr",
+      "units": "Alle Energien [J]",
+      "note": "Gebundene Coulomb-Kreisbahn, Nullpunkt im Kontinuum. Gesamtenergie negativ, kinetische Energie positiv. Nicht als allgemeine Energieerhaltungsformel fuer alle Systeme verwenden.",
+      "topics": [
+        "12",
+        "11"
+      ],
+      "group": "atom",
+      "targets": [
+        "E_Bohr"
+      ],
+      "calculator": "Q7_BOUND_E"
+    },
+    {
+      "id": "pdf7_laserph",
+      "title": "Laser: Energie des Uebergangsphotons",
+      "formula": "h*f=E_oben-E_unten; lambda=h*c/(E_oben-E_unten)",
+      "units": "E_oben,E_unten [J], f [Hz], lambda [m]",
+      "note": "Erlaubter Laseruebergang mit E_oben>E_unten. Energiebedingung allein bedeutet noch keine Besetzungsinversion oder Laserwirkung.",
+      "topics": [
+        "12"
+      ],
+      "group": "laser",
+      "targets": [
+        "E_ph",
+        "lambda_ph",
+        "f"
+      ],
+      "calculator": "Q_LEVEL_F"
+    },
+    {
+      "id": "pdf7_resonator",
+      "title": "Laser: ideale Resonatorbedingung",
+      "formula": "L=k*lambda_Medium/2; lambda_Medium=2*L/k",
+      "units": "L,lambda_Medium [m], k [1]",
+      "note": "Idealer linearer 1D-Resonator, positive ganze Modenzahl k. Wellenlaenge IM Medium verwenden; mit Vakuumwellenlaenge gilt n_opt*L=k*lambda0/2. Spiegelphasen und reale Resonatorgeometrie hier vernachlaessigt.",
+      "topics": [
+        "12",
+        "10"
+      ],
+      "group": "laser",
+      "targets": [
+        "L_laser",
+        "lambda"
+      ],
+      "calculator": "Q7_LASER_L"
+    },
+    {
+      "id": "pdf7_pulse",
+      "title": "Lichtpuls: Energie aus mittlerer Leistung",
+      "formula": "E_Puls=P_mittel*t; P_mittel=E_Puls/t",
+      "units": "E_Puls [J], P_mittel [W], t [s]",
+      "note": "Leistung ueber genau die betrachtete Pulsdauer mitteln. Spitzenleistung nur bei rechteckigem Puls direkt einsetzen. Allgemein E=Integral P(t) dt. Diese Karte deckt PDF 45 und 50 gemeinsam ab.",
+      "topics": [
+        "12",
+        "11",
+        "other"
+      ],
+      "group": "laser",
+      "targets": [
+        "E_pulse",
+        "P",
+        "t"
+      ],
+      "calculator": "Q7_PULSE"
+    },
+    {
+      "id": "pdf7_speed",
+      "title": "Teilchen: Geschwindigkeit aus kinetischer Energie",
+      "formula": "v=sqrt(2*E_kin/m)",
+      "units": "E_kin [J], m [kg], v [m/s]",
+      "note": "Positive frei waehlbare Masse, E_kin>=0, nichtrelativistisch. Ab v>=0.1*c relativistische Rechnung verwenden. Keine Photonenformel; m_eq ist keine Ruhemasse.",
+      "topics": [
+        "00",
+        "01",
+        "06",
+        "11"
+      ],
+      "group": "matter",
+      "targets": [
+        "v"
+      ],
+      "calculator": "Q7_V"
+    }
+  ],
+  "audit": [
+    [
+      1,
+      "E_ph=h*f=h*c/lambda",
+      "existing",
+      [
+        "legacy:407",
+        "legacy:408"
+      ],
+      "Q_EL"
+    ],
+    [
+      2,
+      "h*f=W_A+E_kin,max",
+      "equivalent",
+      [
+        "legacy:348"
+      ],
+      "Q_KF"
+    ],
+    [
+      3,
+      "E_kin,max=h*f-W_A",
+      "existing",
+      [
+        "legacy:187"
+      ],
+      "Q_KF"
+    ],
+    [
+      4,
+      "E_kin,max=e*U_G",
+      "existing",
+      [
+        "legacy:189"
+      ],
+      "Q_KU"
+    ],
+    [
+      5,
+      "f_G=W_A/h",
+      "existing",
+      [
+        "legacy:435"
+      ],
+      "Q_FG"
+    ],
+    [
+      6,
+      "lambda_G=h*c/W_A",
+      "existing",
+      [
+        "legacy:437"
+      ],
+      "Q_LG"
+    ],
+    [
+      7,
+      "m_eq=E_ph/c^2=h*f/c^2",
+      "added",
+      [
+        "native:pdf7_meq"
+      ],
+      "Q7_MEQ"
+    ],
+    [
+      8,
+      "p_ph=h/lambda",
+      "existing",
+      [
+        "legacy:423"
+      ],
+      "Q_PL"
+    ],
+    [
+      9,
+      "Delta_lambda=h/(m_e*c)*(1-cos(theta))",
+      "existing",
+      [
+        "legacy:469"
+      ],
+      "Q_COMP"
+    ],
+    [
+      10,
+      "lambda=h/p=h/(m*v)",
+      "existing",
+      [
+        "legacy:413",
+        "legacy:414"
+      ],
+      "Q_DB"
+    ],
+    [
+      11,
+      "e*U_B=m_e*v^2/2",
+      "equivalent",
+      [
+        "legacy:399",
+        "legacy:191"
+      ],
+      ""
+    ],
+    [
+      12,
+      "p=sqrt(2*m_e*e*U_B)",
+      "added",
+      [
+        "native:pdf7_pe"
+      ],
+      "Q7_PE"
+    ],
+    [
+      13,
+      "lambda=h/sqrt(2*m_e*e*U_B)",
+      "existing",
+      [
+        "legacy:416"
+      ],
+      "Q_LUC"
+    ],
+    [
+      14,
+      "tan(2*theta)=R/D",
+      "added",
+      [
+        "native:pdf7_geometry",
+        "legacy:122"
+      ],
+      "Q7_ANGLE"
+    ],
+    [
+      15,
+      "n*lambda=2*d*sin(theta)",
+      "equivalent",
+      [
+        "legacy:418"
+      ],
+      "Q_BL"
+    ],
+    [
+      16,
+      "psi=psi_a+psi_b",
+      "added",
+      [
+        "native:pdf7_superposition",
+        "legacy:123"
+      ],
+      ""
+    ],
+    [
+      17,
+      "rho=abs(psi)^2",
+      "existing",
+      [
+        "legacy:393"
+      ],
+      ""
+    ],
+    [
+      18,
+      "sigma_x*sigma_p>=h/(4*pi)",
+      "equivalent",
+      [
+        "legacy:441",
+        "legacy:130"
+      ],
+      "Q_SP"
+    ],
+    [
+      19,
+      "sigma_v=sigma_p/m",
+      "added",
+      [
+        "native:pdf7_sigv"
+      ],
+      "Q7_SIGV"
+    ],
+    [
+      20,
+      "N=P*t*lambda/(h*c)",
+      "added",
+      [
+        "native:pdf7_count"
+      ],
+      "Q7_N"
+    ],
+    [
+      21,
+      "m_e*v*r=n*h/(2*pi)",
+      "added",
+      [
+        "native:pdf7_angular"
+      ],
+      "Q7_L"
+    ],
+    [
+      22,
+      "e^2/(4*pi*epsilon0*r^2)=m_e*v^2/r",
+      "added",
+      [
+        "native:pdf7_balance"
+      ],
+      "Q7_BOHR_V"
+    ],
+    [
+      23,
+      "r_n=a0*n^2 (H)",
+      "equivalent",
+      [
+        "legacy:465"
+      ],
+      "Q_RAD"
+    ],
+    [
+      24,
+      "E_n=-13.6eV/n^2 (H)",
+      "equivalent",
+      [
+        "legacy:457"
+      ],
+      "Q_BOHR"
+    ],
+    [
+      25,
+      "Delta_E=E_oben-E_unten=h*f",
+      "equivalent",
+      [
+        "legacy:460",
+        "legacy:349",
+        "legacy:141"
+      ],
+      "Q_LEVEL_F"
+    ],
+    [
+      26,
+      "lambda=h*c/abs(Delta_E)",
+      "existing",
+      [
+        "legacy:421"
+      ],
+      "Q_LEVEL_L"
+    ],
+    [
+      27,
+      "f=f_R*(1/n_f^2-1/n_i^2)",
+      "added",
+      [
+        "native:pdf7_rydberg"
+      ],
+      "Q7_RYDF"
+    ],
+    [
+      28,
+      "lambda=c/f",
+      "equivalent",
+      [
+        "legacy:364",
+        "legacy:114"
+      ],
+      "LAMBDA_WAVE"
+    ],
+    [
+      29,
+      "Delta_E=e*Delta_U",
+      "existing",
+      [
+        "legacy:466"
+      ],
+      "Q_EX"
+    ],
+    [
+      30,
+      "E_kin,nach=E_kin,vor-Delta_E",
+      "added",
+      [
+        "native:pdf7_after"
+      ],
+      "Q7_AFTER"
+    ],
+    [
+      31,
+      "lambda=h*c/Delta_E",
+      "existing",
+      [
+        "legacy:462",
+        "legacy:421"
+      ],
+      "Q_LEVEL_L"
+    ],
+    [
+      32,
+      "E_ph=Delta_E",
+      "added",
+      [
+        "native:pdf7_absorption",
+        "legacy:141"
+      ],
+      "Q_LEVEL_D"
+    ],
+    [
+      33,
+      "E_kin>=Delta_E",
+      "added",
+      [
+        "native:pdf7_threshold"
+      ],
+      "Q7_MIN"
+    ],
+    [
+      34,
+      "lambda_n=2*a/n",
+      "existing",
+      [
+        "legacy:453"
+      ],
+      "Q_BOX_L"
+    ],
+    [
+      35,
+      "E_n=h^2*n^2/(8*m*a^2)",
+      "existing",
+      [
+        "legacy:456"
+      ],
+      "Q_BOX_EM"
+    ],
+    [
+      36,
+      "psi_n proportional sin(n*pi*x/a)",
+      "equivalent",
+      [
+        "legacy:472"
+      ],
+      ""
+    ],
+    [
+      37,
+      "rho(x)=abs(psi_n(x))^2",
+      "equivalent",
+      [
+        "legacy:393",
+        "legacy:472"
+      ],
+      ""
+    ],
+    [
+      38,
+      "Integral_0^a abs(psi_n)^2 dx=1",
+      "added",
+      [
+        "native:pdf7_norm"
+      ],
+      ""
+    ],
+    [
+      39,
+      "E_pot,C=-e^2/(4*pi*epsilon0*r)",
+      "added",
+      [
+        "native:pdf7_coulomb"
+      ],
+      "Q7_COUL_EP"
+    ],
+    [
+      40,
+      "E_pot,C=-2*E_kin,Bohr",
+      "added",
+      [
+        "native:pdf7_virial"
+      ],
+      "Q7_BOUND_K"
+    ],
+    [
+      41,
+      "E_Bohr=E_pot,C+E_kin,Bohr=-E_kin,Bohr",
+      "added",
+      [
+        "native:pdf7_total"
+      ],
+      "Q7_BOUND_E"
+    ],
+    [
+      42,
+      "N_max=2*n^2",
+      "existing",
+      [
+        "legacy:473"
+      ],
+      ""
+    ],
+    [
+      43,
+      "h*f=E_oben-E_unten",
+      "added",
+      [
+        "native:pdf7_laserph"
+      ],
+      "Q_LEVEL_F"
+    ],
+    [
+      44,
+      "L=k*lambda_Medium/2",
+      "added",
+      [
+        "native:pdf7_resonator"
+      ],
+      "Q7_LASER_L"
+    ],
+    [
+      45,
+      "E_Puls=P_mittel*t",
+      "added",
+      [
+        "native:pdf7_pulse"
+      ],
+      "Q7_PULSE"
+    ],
+    [
+      46,
+      "1 eV=1.602176634e-19 J",
+      "equivalent",
+      [
+        "legacy:38"
+      ],
+      ""
+    ],
+    [
+      47,
+      "lambda_nm approx 1240/E_eV",
+      "equivalent",
+      [
+        "legacy:410"
+      ],
+      "Q_LE"
+    ],
+    [
+      48,
+      "E_kin=m*v^2/2",
+      "existing",
+      [
+        "legacy:183"
+      ],
+      ""
+    ],
+    [
+      49,
+      "v=sqrt(2*E_kin/m)",
+      "added",
+      [
+        "native:pdf7_speed"
+      ],
+      "Q7_V"
+    ],
+    [
+      50,
+      "E=P_mittel*t",
+      "added",
+      [
+        "native:pdf7_pulse"
+      ],
+      "Q7_PULSE"
+    ]
+  ]
+}
